@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/v1/listings/route";
+import { getListing, listActiveListings } from "@/server/listings";
 import { createListing, parseCreateListing, type CreateListingInput } from "@/server/listings/create";
 import { pool, resetTables } from "./db";
 
@@ -198,5 +199,43 @@ describe("the create endpoint", () => {
   it("answers 401 when signed out", async () => {
     session.user = null;
     expect((await post(JSON.stringify(input()))).status).toBe(401);
+  });
+});
+
+describe("reading listings", () => {
+  async function insertListings(count: number, status = "active", first = 100001) {
+    await pool.query(
+      `insert into listings (number, category_id, version_id, seller_id, title, price_paise, condition, locality,
+         pin_code, client_key_hash, status, attributes)
+       select $5 + i, $1, $2, $3, 'Old listing', 10000, 'like-new', 'Indiranagar', '560038', md5(($5 + i)::text), $4,
+         '{"brand": "apple", "under_warranty": false}'
+       from generate_series(0, $6 - 1) as i`,
+      [categoryId, versionId, sellerId, status, first, count],
+    );
+  }
+
+  it("pages through active listings 24 at a time, newest first", async () => {
+    await insertListings(30);
+    const first = await listActiveListings({ category: "phones" });
+    expect(first.items).toHaveLength(24);
+    expect(first.items[0]).toMatchObject({ number: 100030, highlights: ["Apple"], cover: null });
+    const second = await listActiveListings({ category: "phones", cursor: first.nextCursor ?? "" });
+    expect(second.items.map((item) => item.number)).toEqual([100006, 100005, 100004, 100003, 100002, 100001]);
+    expect(second.nextCursor).toBeNull();
+  });
+
+  it("shows only active listings", async () => {
+    await insertListings(1, "sold", 200000);
+    await insertListings(1, "removed", 300000);
+    expect((await listActiveListings({})).items).toEqual([]);
+    expect(await getListing(200000)).toBeNull();
+  });
+
+  it("reads one listing with its pinned schema and the seller's name", async () => {
+    await insertListings(1);
+    await publish(2);
+    const listing = await getListing(100001);
+    expect(listing).toMatchObject({ versionId, version: 1, sellerName: "Asha", images: [] });
+    expect(listing?.schema.fields.map((field) => field.key)).toEqual(["brand", "under_warranty", "warranty_expiry"]);
   });
 });

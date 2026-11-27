@@ -1,9 +1,22 @@
 import type { NextRequest } from "next/server";
 import { apiError } from "@/app/api/v1/errors";
 import { getCurrentUser } from "@/server/auth/current-user";
+import { listActiveListings } from "@/server/listings";
 import { createListing, parseCreateListing } from "@/server/listings/create";
 
 const MAX_BODY_BYTES = 32 * 1024;
+
+export async function GET(request: NextRequest) {
+  const category = request.nextUrl.searchParams.get("category") ?? undefined;
+  const cursor = request.nextUrl.searchParams.get("cursor") ?? undefined;
+  if (
+    (category !== undefined && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(category)) ||
+    (cursor !== undefined && !/^[1-9][0-9]{0,14}$/.test(cursor))
+  ) {
+    return apiError(400, "invalid_request", "The category or cursor is not valid.");
+  }
+  return Response.json(await listActiveListings({ category, cursor }));
+}
 
 async function readBody(request: NextRequest): Promise<string | null> {
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return null;
