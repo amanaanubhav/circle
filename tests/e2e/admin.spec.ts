@@ -1,0 +1,57 @@
+import { expect, test } from "@playwright/test";
+import { listings } from "../../seed/data/listings";
+import { openCategory, publishCategory, publishedSchema, relabelField, signIn } from "./helpers";
+import { adminAccount } from "./test-env";
+
+test.beforeEach(async ({ page }) => {
+  await signIn(page, adminAccount.email, adminAccount.password);
+});
+
+test("the seeded laptops draft shows every class of change and cannot be published", async ({ page }) => {
+  const withoutBattery = listings.filter(
+    (listing) => listing.category === "laptops" && !("battery_health" in listing.attributes),
+  ).length;
+
+  await openCategory(page, "laptops");
+  await page.getByRole("link", { name: "Review and publish" }).click();
+
+  await expect(page.getByRole("heading", { name: "Safe" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Applies to new listings only" })).toBeVisible();
+  await expect(page.getByText(`${withoutBattery} live listings have no value`)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Blocked" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Publish version/ })).toBeDisabled();
+});
+
+test("version history shows how many listings each version holds", async ({ page }) => {
+  await openCategory(page, "mobile-phones");
+  await page.goto(`${page.url()}/history`);
+
+  const versions = page.getByRole("listitem");
+  await expect(versions.filter({ hasText: /version 1\b/i })).toContainText("6 listings");
+  await expect(versions.filter({ hasText: /version 2\b/i })).toContainText("3 listings");
+});
+
+test("a relabel publishes a new version, older listings keep their labels, and restore brings it back", async ({ page }) => {
+  // LG 7 kg front load, listed under washing machines version 1.
+  const olderListing = 806274;
+
+  await relabelField(page, "Load type", "Loading type");
+  await publishCategory(page, "washing-machines");
+
+  await page.goto(`/l/${olderListing}`);
+  await expect(page.getByRole("term").filter({ hasText: /^Load type$/ })).toBeVisible();
+  await expect(page.getByRole("definition").filter({ hasText: /^Front load$/ })).toBeVisible();
+  await expect(page.getByText("Loading type")).toHaveCount(0);
+
+  await openCategory(page, "washing-machines");
+  await page.goto(`${page.url()}/history`);
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: /version 1\b/i })
+    .getByRole("button", { name: "Restore this version" })
+    .click();
+
+  await expect.poll(async () => (await publishedSchema(page, "washing-machines")).version).toBe(3);
+  const restored = await publishedSchema(page, "washing-machines");
+  expect(restored.fields.find((field) => field.key === "load_type")?.label).toBe("Load type");
+});
