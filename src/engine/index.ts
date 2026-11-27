@@ -2,3 +2,4 @@ export type * from "./types";
 export type { FieldTypeDef } from "./registry";
 export { fieldTypes, kindOf } from "./registry";
 export { fromInput, toInput } from "./input";
+export { visibleFields } from "./visibility";
