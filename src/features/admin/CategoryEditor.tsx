@@ -10,6 +10,7 @@ import { AddField } from "./AddField";
 import { AssignmentPanel } from "./AssignmentPanel";
 import { AssignmentTable } from "./AssignmentTable";
 import { groupRows, moveRow, toSaveRows, type EditorRow } from "./draft-rows";
+import { SellerPreview } from "./SellerPreview";
 
 type LibraryField = Omit<DraftField, "group" | "requirement" | "showWhen" | "allowedOptions" | "highlight"> & {
   id: number;
@@ -34,8 +35,9 @@ export function CategoryEditor({ categoryId, name, status, revision: initialRevi
   const [selected, setSelected] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [failure, setFailure] = useState("");
+  const [tab, setTab] = useState<"fields" | "preview">("fields");
 
-  const { diagnostics } = useMemo(() => compile(rows), [rows]);
+  const { schema, diagnostics } = useMemo(() => compile(rows), [rows]);
   const dirty = JSON.stringify(toSaveRows(rows)) !== saved;
   const index = rows.findIndex((row) => row.key === selected);
   const groups = [...new Set(rows.map((row) => row.group))];
@@ -121,29 +123,53 @@ export function CategoryEditor({ categoryId, name, status, revision: initialRevi
           </ul>
         </section>
       )}
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="space-y-6">
+      <div className="mb-6 flex gap-2 lg:hidden">
+        {(["fields", "preview"] as const).map((name) => (
+          <Button
+            key={name}
+            type="button"
+            variant={tab === name ? "primary" : "secondary"}
+            aria-pressed={tab === name}
+            onClick={() => setTab(name)}
+          >
+            {name === "fields" ? "Fields" : "Seller preview"}
+          </Button>
+        ))}
+      </div>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem_22rem]">
+        <div className={`space-y-6 lg:block ${tab === "fields" ? "" : "hidden"}`}>
           <p aria-live="polite" className="font-medium text-serial">
             {notice}
           </p>
           <AssignmentTable rows={rows} selected={selected} fillRates={fillRates} onSelect={setSelected} onMove={move} />
           <AddField available={available} takenKeys={library.map((f) => f.key)} onAdd={add} />
         </div>
-        {index === -1 ? (
-          <p className="text-small text-muted">Select a field to edit how it appears in this category.</p>
-        ) : (
-          <AssignmentPanel
-            key={rows[index].key}
-            row={rows[index]}
-            earlier={rows.slice(0, index).filter((row) => !row.retired)}
-            groups={groups}
-            onChange={change}
-            onRemove={() => {
-              setRows(rows.filter((_, i) => i !== index));
-              setSelected(null);
-            }}
-          />
-        )}
+        <div className={`lg:block ${tab === "fields" ? "" : "hidden"}`}>
+          {index === -1 ? (
+            <p className="text-small text-muted">Select a field to edit how it appears in this category.</p>
+          ) : (
+            <AssignmentPanel
+              key={rows[index].key}
+              row={rows[index]}
+              earlier={rows.slice(0, index).filter((row) => !row.retired)}
+              groups={groups}
+              onChange={change}
+              onRemove={() => {
+                setRows(rows.filter((_, i) => i !== index));
+                setSelected(null);
+              }}
+            />
+          )}
+        </div>
+        <section
+          aria-labelledby="preview-title"
+          className={`lg:block lg:border-l lg:border-rule lg:pl-8 ${tab === "preview" ? "" : "hidden"}`}
+        >
+          <h2 id="preview-title" className="mb-4 text-small text-muted">
+            Seller preview
+          </h2>
+          <SellerPreview schema={schema} />
+        </section>
       </div>
     </>
   );
