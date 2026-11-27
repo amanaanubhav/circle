@@ -5,7 +5,7 @@ import { AdminError, type Tx } from "@/server/admin/action";
 import { setCategoryFields } from "@/server/admin/assignments";
 import { createCategory, listCategoriesForAdmin, moveCategory } from "@/server/admin/categories";
 import { createField, listFields, retireField, retireOption, updateField } from "@/server/admin/fields";
-import { publish, reviewPublish } from "@/server/admin/publish";
+import { publish, publishInput, reviewPublish } from "@/server/admin/publish";
 import { fillRate, restoreVersion, versionHistory } from "@/server/admin/versions";
 import { users } from "@/server/auth/schema";
 import { db } from "@/server/db";
@@ -312,6 +312,15 @@ describe("publish review, publish and history", () => {
       [2, 0],
       [1, 3],
     ]);
+  });
+
+  it("stores no note when the admin leaves it blank", async () => {
+    const { category, colour, shade } = await paint();
+    await change(category.id, 1, { fieldId: colour.id, requirement: "required" }, shade.id);
+    const review = await reviewPublish(category.id);
+    const input = publishInput.parse({ categoryId: category.id, expectedChecksum: review.checksum, note: "  " });
+    await run((tx) => publish(tx, input));
+    expect((await versionHistory(category.id))[0].note).toBeNull();
   });
 
   it("counts the active listings that hold a value for each field", async () => {

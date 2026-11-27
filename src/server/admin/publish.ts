@@ -13,7 +13,7 @@ export type CountedChange = Change & { affected: number };
 export const publishInput = z.strictObject({
   categoryId: z.int().positive(),
   expectedChecksum: z.string().regex(/^[0-9a-f]{64}$/),
-  note: z.string().trim().min(1).max(200),
+  note: z.string().trim().max(200).optional(),
 });
 
 export async function liveVersion(executor: Tx | typeof db, categoryId: number) {
@@ -43,7 +43,7 @@ export async function insertVersion(
   previous: { version: number } | null,
   schema: CompiledSchema,
   changeReport: CountedChange[],
-  note: string,
+  note: string | null,
 ) {
   const [version] = await tx
     .insert(categoryVersions)
@@ -75,6 +75,6 @@ export async function publish(tx: Tx, input: z.output<typeof publishInput>) {
   const blocked = changes.find((change) => change.class === "blocked");
   if (blocked) throw new AdminError(`This cannot be published: ${blocked.summary}`);
   if (diagnostics.length > 0) throw new AdminError(`Fix the draft before publishing: ${diagnostics[0].message}`);
-  const version = await insertVersion(tx, category.id, live, schema, changes, input.note);
+  const version = await insertVersion(tx, category.id, live, schema, changes, input.note || null);
   return { category, version };
 }

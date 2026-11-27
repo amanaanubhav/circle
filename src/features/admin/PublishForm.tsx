@@ -22,7 +22,7 @@ export function PublishForm({ categoryId, checksum, nextVersion, blocked }: Prop
       const result = await publish({
         categoryId,
         expectedChecksum: checksum,
-        note: note.trim() || `Version ${nextVersion}`,
+        note,
       });
       if (result.ok) router.push(`/admin/categories/${categoryId}/history`);
       else setFailure(result.message);
