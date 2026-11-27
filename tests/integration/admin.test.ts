@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { AdminError, type Tx } from "@/server/admin/action";
+import { createCategory, listCategoriesForAdmin, moveCategory } from "@/server/admin/categories";
 import { createField, listFields, retireField, retireOption, updateField } from "@/server/admin/fields";
 import { db } from "@/server/db";
 
@@ -83,5 +84,34 @@ describe("field library", () => {
     const [row] = await listFields().then((rows) => rows.filter((r) => r.id === colour.id));
     expect(row.config.options?.[1]).toEqual({ value: "blue", label: "Blue", retired: true });
     expect(row.usedIn).toEqual([{ categoryId: 1, name: "Paint" }]);
+  });
+});
+
+describe("categories", () => {
+  it("copies another category's assignments and lists counts", async () => {
+    const colour = await field("Colour");
+    const source = await run((tx) => createCategory(tx, { name: "Paint", groupLabel: null, copyFrom: null }));
+    await db.execute(sql`insert into category_fields (category_id, field_id, position) values (${source.id}, ${colour.id}, 0)`);
+    const copy = await run((tx) => createCategory(tx, { name: "Paint", groupLabel: "Home", copyFrom: source.id }));
+    expect(copy.slug).toBe("paint-2");
+    const rows = await listCategoriesForAdmin();
+    expect(rows.map((row) => [row.slug, row.fieldCount, row.listingCount, row.liveVersion, row.hasUnpublishedChanges])).toEqual([
+      ["paint", 1, 0, null, true],
+      ["paint-2", 1, 0, null, true],
+    ]);
+  });
+
+  it("moves a category past its neighbour", async () => {
+    for (const name of ["Beds", "Sofas", "Tables"]) await run((tx) => createCategory(tx, { name, groupLabel: null, copyFrom: null }));
+    await run((tx) => moveCategory(tx, { id: 3, direction: "up" }));
+    await run((tx) => moveCategory(tx, { id: 1, direction: "up" }));
+    expect((await listCategoriesForAdmin()).map((row) => row.name)).toEqual(["Beds", "Tables", "Sofas"]);
+  });
+
+  it("refuses a fifty-first category", async () => {
+    for (let n = 1; n <= 50; n++) await run((tx) => createCategory(tx, { name: `Category ${n}`, groupLabel: null, copyFrom: null }));
+    await expect(run((tx) => createCategory(tx, { name: "One more", groupLabel: null, copyFrom: null }))).rejects.toThrow(
+      "at most 50 categories",
+    );
   });
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import * as actions from "./actions";
 
 const made = vi.hoisted(() => new Set<unknown>());
 
@@ -17,8 +18,7 @@ vi.mock("./action", async (importOriginal) => {
 });
 
 describe("admin actions", () => {
-  it("are all made by adminAction", async () => {
-    const actions = await import("./actions");
+  it("are all made by adminAction", () => {
     const exports = Object.values(actions);
     expect(exports.length).toBeGreaterThan(0);
     for (const value of exports) expect(made.has(value)).toBe(true);
