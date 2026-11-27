@@ -16,7 +16,7 @@ export default async function globalSetup() {
   await migrate(drizzle({ client }), { migrationsFolder: "drizzle" });
   await client.end();
 
-  execSync("pnpm exec tsx --conditions=react-server seed/run.ts", {
+  execSync("pnpm exec tsx --tsconfig seed/tsconfig.json seed/run.ts", {
     env: { ...process.env, ...testEnv },
     stdio: "inherit",
   });
