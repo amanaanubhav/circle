@@ -24,6 +24,8 @@ import {
   updateField as updateFieldService,
   updateFieldInput,
 } from "./fields";
+import { publish as publishService, publishInput } from "./publish";
+import { restoreVersion as restoreVersionService, restoreVersionInput } from "./versions";
 
 export const createField = adminAction(createFieldInput, async (tx, input) => {
   const field = await createFieldService(tx, input);
@@ -117,6 +119,27 @@ export const setCategoryFields = adminAction(setCategoryFieldsInput, async (tx, 
       entity: "category",
       entityId: category.id,
       summary: `Saved ${input.rows.length} fields of ${category.name} as revision ${revision}`,
+    },
+  };
+});
+
+export const publish = adminAction(publishInput, async (tx, input) => {
+  const { category, version } = await publishService(tx, input);
+  return {
+    data: version,
+    audit: { action: "publish", entity: "category", entityId: category.id, summary: `Published ${category.name} v${version.version}` },
+  };
+});
+
+export const restoreVersion = adminAction(restoreVersionInput, async (tx, input) => {
+  const { category, restored, version } = await restoreVersionService(tx, input);
+  return {
+    data: version,
+    audit: {
+      action: "restore",
+      entity: "category",
+      entityId: category.id,
+      summary: `Restored ${category.name} v${restored} as v${version.version}`,
     },
   };
 });

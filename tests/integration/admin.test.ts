@@ -1,11 +1,15 @@
-import { sql } from "drizzle-orm";
+import { desc, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { Condition } from "@/engine";
+import type { Condition, Requirement, Value } from "@/engine";
 import { AdminError, type Tx } from "@/server/admin/action";
 import { setCategoryFields } from "@/server/admin/assignments";
 import { createCategory, listCategoriesForAdmin, moveCategory } from "@/server/admin/categories";
 import { createField, listFields, retireField, retireOption, updateField } from "@/server/admin/fields";
+import { publish, reviewPublish } from "@/server/admin/publish";
+import { fillRate, restoreVersion, versionHistory } from "@/server/admin/versions";
+import { users } from "@/server/auth/schema";
 import { db } from "@/server/db";
+import { categoryVersions, listings } from "@/server/db/schema";
 
 function run<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
   return db.transaction(fn);
@@ -19,7 +23,7 @@ async function field(label: string, type: "select" | "boolean" | "number" | "tex
 
 beforeEach(async () => {
   await db.execute(
-    sql`truncate audit_log, listing_images, listings, category_versions, category_fields, fields, categories restart identity cascade`,
+    sql`truncate audit_log, listing_images, listings, category_versions, category_fields, fields, categories, users restart identity cascade`,
   );
 });
 
@@ -76,16 +80,16 @@ describe("field library", () => {
   it("refuses to retire a field or option that a rule depends on", async () => {
     const colour = await field("Colour");
     const shade = await field("Shade", "text");
-    await db.execute(sql`insert into categories (slug, name) values ('paint', 'Paint')`);
+    const paint = await run((tx) => createCategory(tx, { name: "Paint", groupLabel: null, copyFrom: null }));
     await db.execute(sql`insert into category_fields (category_id, field_id, position, show_when)
-      values (1, ${colour.id}, 0, null),
-             (1, ${shade.id}, 1, ${JSON.stringify({ match: "all", rules: [{ field: "colour", op: "is", value: "red" }] })}::jsonb)`);
+      values (${paint.id}, ${colour.id}, 0, null),
+             (${paint.id}, ${shade.id}, 1, ${JSON.stringify({ match: "all", rules: [{ field: "colour", op: "is", value: "red" }] })}::jsonb)`);
     await expect(run((tx) => retireField(tx, { id: colour.id }))).rejects.toThrow("Edit the rule first");
     await expect(run((tx) => retireOption(tx, { id: colour.id, value: "red" }))).rejects.toThrow("Edit the rule first");
     await run((tx) => retireOption(tx, { id: colour.id, value: "blue" }));
     const [row] = await listFields().then((rows) => rows.filter((r) => r.id === colour.id));
     expect(row.config.options?.[1]).toEqual({ value: "blue", label: "Blue", retired: true });
-    expect(row.usedIn).toEqual([{ categoryId: 1, name: "Paint" }]);
+    expect(row.usedIn).toEqual([{ categoryId: paint.id, name: "Paint" }]);
   });
 });
 
@@ -104,9 +108,13 @@ describe("categories", () => {
   });
 
   it("moves a category past its neighbour", async () => {
-    for (const name of ["Beds", "Sofas", "Tables"]) await run((tx) => createCategory(tx, { name, groupLabel: null, copyFrom: null }));
-    await run((tx) => moveCategory(tx, { id: 3, direction: "up" }));
-    await run((tx) => moveCategory(tx, { id: 1, direction: "up" }));
+    const created = [];
+    for (const name of ["Beds", "Sofas", "Tables"]) {
+      created.push(await run((tx) => createCategory(tx, { name, groupLabel: null, copyFrom: null })));
+    }
+    const [beds, , tables] = created;
+    await run((tx) => moveCategory(tx, { id: tables.id, direction: "up" }));
+    await run((tx) => moveCategory(tx, { id: beds.id, direction: "up" }));
     expect((await listCategoriesForAdmin()).map((row) => row.name)).toEqual(["Beds", "Tables", "Sofas"]);
   });
 
@@ -167,5 +175,155 @@ describe("category field assignments", () => {
         setCategoryFields(tx, { categoryId: category.id, expectedRevision: 0, rows: [row(colour.id), row(shade.id, atLeast)] }),
       ),
     ).rejects.toThrow("cannot be compared with at least");
+  });
+});
+
+describe("publish review, publish and history", () => {
+  async function paint() {
+    const colour = await field("Colour", "select", ["Red", "Blue", "Green"]);
+    const shade = await field("Shade", "text");
+    const category = await run((tx) => createCategory(tx, { name: "Paint", groupLabel: null, copyFrom: null }));
+    await run((tx) =>
+      setCategoryFields(tx, {
+        categoryId: category.id,
+        expectedRevision: 0,
+        rows: [
+          { fieldId: colour.id, group: "Details", requirement: "optional", showWhen: null, allowedOptions: null, highlight: false },
+          {
+            fieldId: shade.id,
+            group: "Details",
+            requirement: "optional",
+            showWhen: { match: "all", rules: [{ field: "colour", op: "is", value: "red" }] },
+            allowedOptions: null,
+            highlight: false,
+          },
+        ],
+      }),
+    );
+    const first = await reviewPublish(category.id);
+    const { version } = await run((tx) =>
+      publish(tx, { categoryId: category.id, expectedChecksum: first.checksum, note: "First version" }),
+    );
+    return { colour, shade, category, versionId: version.id };
+  }
+
+  async function change(categoryId: number, revision: number, colourRow: { fieldId: number; requirement: Requirement }, shadeId: number) {
+    await run((tx) =>
+      setCategoryFields(tx, {
+        categoryId,
+        expectedRevision: revision,
+        rows: [
+          { ...colourRow, group: "Details", showWhen: null, allowedOptions: null, highlight: false },
+          { fieldId: shadeId, group: "Details", requirement: "required", showWhen: null, allowedOptions: null, highlight: false },
+        ],
+      }),
+    );
+  }
+
+  let number = 100000;
+  async function listing(sellerId: number, categoryId: number, versionId: number, attributes: Record<string, Value>) {
+    number++;
+    await db.insert(listings).values({
+      number,
+      categoryId,
+      versionId,
+      title: `Paint tin ${number}`,
+      pricePaise: 50000,
+      condition: "brand-new",
+      locality: "Indiranagar",
+      pinCode: "560038",
+      attributes,
+      sellerId,
+      clientKeyHash: `key-${number}`,
+    });
+  }
+
+  it("publishes the first version and marks the category active", async () => {
+    const { category } = await paint();
+    const [row] = await listCategoriesForAdmin();
+    expect([row.status, row.liveVersion, row.hasUnpublishedChanges]).toEqual(["active", 1, false]);
+    expect((await versionHistory(category.id)).map((v) => [v.version, v.note])).toEqual([[1, "First version"]]);
+  });
+
+  it("refuses to publish a schema that has not changed", async () => {
+    const { category } = await paint();
+    const review = await reviewPublish(category.id);
+    expect(review.unchanged).toBe(true);
+    await expect(
+      run((tx) => publish(tx, { categoryId: category.id, expectedChecksum: review.checksum, note: "Again" })),
+    ).rejects.toThrow("Nothing has changed since version 1");
+  });
+
+  it("refuses a checksum from a review the draft has since moved past", async () => {
+    const { category, colour, shade } = await paint();
+    await change(category.id, 1, { fieldId: colour.id, requirement: "recommended" }, shade.id);
+    const stale = await reviewPublish(category.id);
+    await change(category.id, 2, { fieldId: colour.id, requirement: "required" }, shade.id);
+    await expect(
+      run((tx) => publish(tx, { categoryId: category.id, expectedChecksum: stale.checksum, note: "Stale" })),
+    ).rejects.toThrow("changed after you reviewed it");
+  });
+
+  it("refuses a blocked change", async () => {
+    const { category, colour, shade } = await paint();
+    await run((tx) =>
+      setCategoryFields(tx, {
+        categoryId: category.id,
+        expectedRevision: 1,
+        rows: [
+          { fieldId: colour.id, group: "Details", requirement: "optional", showWhen: null, allowedOptions: ["blue", "green"], highlight: false },
+          {
+            fieldId: shade.id,
+            group: "Details",
+            requirement: "optional",
+            showWhen: { match: "all", rules: [{ field: "colour", op: "is", value: "red" }] },
+            allowedOptions: null,
+            highlight: false,
+          },
+        ],
+      }),
+    );
+    const review = await reviewPublish(category.id);
+    expect(review.changes.some((c) => c.class === "blocked")).toBe(true);
+    await expect(
+      run((tx) => publish(tx, { categoryId: category.id, expectedChecksum: review.checksum, note: "Drop red" })),
+    ).rejects.toThrow("This cannot be published");
+  });
+
+  it("counts the active listings each change affects", async () => {
+    const [seller] = await db.insert(users).values({ email: "seller@example.com", displayName: "Seller", passwordHash: "x" }).returning();
+    const { category, colour, shade, versionId } = await paint();
+    await listing(seller.id, category.id, versionId, { colour: "red", shade: "Crimson" });
+    await listing(seller.id, category.id, versionId, { colour: "blue" });
+    await listing(seller.id, category.id, versionId, {});
+    await change(category.id, 1, { fieldId: colour.id, requirement: "required" }, shade.id);
+    const review = await reviewPublish(category.id);
+    const affected = Object.fromEntries(review.changes.map((c) => [c.summary, c.affected]));
+    expect(affected).toMatchObject({ "Colour is now required": 1, "Shade is now required": 2 });
+    expect(await fillRate(category.id)).toEqual({
+      total: 3,
+      fields: [
+        { key: "colour", filled: 2 },
+        { key: "shade", filled: 1 },
+      ],
+    });
+    await run((tx) => publish(tx, { categoryId: category.id, expectedChecksum: review.checksum, note: "Require both" }));
+    expect((await versionHistory(category.id)).map((v) => [v.version, v.listingCount])).toEqual([
+      [2, 0],
+      [1, 3],
+    ]);
+  });
+
+  it("restores an old version as a new version that copies its schema", async () => {
+    const { category, colour, shade, versionId } = await paint();
+    await change(category.id, 1, { fieldId: colour.id, requirement: "required" }, shade.id);
+    const review = await reviewPublish(category.id);
+    await run((tx) => publish(tx, { categoryId: category.id, expectedChecksum: review.checksum, note: "Require both" }));
+    const restored = await run((tx) => restoreVersion(tx, { id: versionId }));
+    expect(restored.version.version).toBe(3);
+    const [v3, , v1] = await db.select().from(categoryVersions).orderBy(desc(categoryVersions.version));
+    expect([v3.checksum, v3.schema, v3.note]).toEqual([v1.checksum, v1.schema, "Restored version 1"]);
+    expect((await reviewPublish(category.id)).changes.length).toBeGreaterThan(0);
+    await expect(run((tx) => restoreVersion(tx, { id: versionId }))).rejects.toThrow("already has this schema");
   });
 });
