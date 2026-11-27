@@ -4,13 +4,17 @@ import { createPublishedCategory, pool, resetTables } from "./db";
 beforeEach(resetTables);
 afterAll(() => pool.end());
 
-function insertListing(categoryId: string, versionId: string, attributes: object = {}) {
+async function insertListing(categoryId: string, versionId: string, attributes: object = {}) {
+  const seller = await pool.query<{ id: string }>(
+    `insert into users (email, display_name, password_hash) values ('seller@example.com', 'Seller', 'x')
+     on conflict (email) do update set display_name = excluded.display_name returning id`,
+  );
   return pool.query(
-    `insert into listings (number, category_id, version_id, title, price_paise, condition, locality,
-       pin_code, attributes, client_key_hash)
-     values (482193, $1, $2, 'iPhone 13, 128 GB', 3500000, 'like-new', 'Indiranagar', '560038', $3,
+    `insert into listings (number, category_id, version_id, seller_id, title, price_paise, condition,
+       locality, pin_code, attributes, client_key_hash)
+     values (482193, $1, $2, $3, 'iPhone 13, 128 GB', 3500000, 'like-new', 'Indiranagar', '560038', $4,
        repeat('b', 64))`,
-    [categoryId, versionId, attributes],
+    [categoryId, versionId, seller.rows[0].id, attributes],
   );
 }
 
