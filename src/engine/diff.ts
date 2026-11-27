@@ -35,7 +35,8 @@ function limitChanges(was: Limits, now: Limits, label: string, add: (c: ChangeCl
 
 function fieldChanges(was: CompiledField, now: CompiledField, draft: CompiledSchema): Change[] {
   const changes: Change[] = [];
-  const add = (cls: ChangeClass, summary: string) => changes.push({ class: cls, field: now.key, summary, after: now });
+  const add = (cls: ChangeClass, summary: string, affects?: Change["affects"]) =>
+    changes.push({ class: cls, field: now.key, summary, after: now, affects });
   const label = now.label;
   if (was.kind !== now.kind) {
     add("blocked", `${was.label} changed type; make a new field instead`);
@@ -50,7 +51,8 @@ function fieldChanges(was: CompiledField, now: CompiledField, draft: CompiledSch
   if (canonicalJson(was.default) !== canonicalJson(now.default)) add("safe", `${label} default changed`);
   if (was.unit !== now.unit) add("new_only", `${label} unit is now ${now.unit ?? "none"}`);
   if (was.requirement !== now.requirement) {
-    add(now.requirement === "required" ? "new_only" : "safe", `${label} is now ${now.requirement}`);
+    if (now.requirement === "required") add("new_only", `${label} is now required`, "unanswered");
+    else add("safe", `${label} is now ${now.requirement}`);
   }
   limitChanges(was.limits ?? {}, now.limits ?? {}, label, add);
 
@@ -66,7 +68,7 @@ function fieldChanges(was: CompiledField, now: CompiledField, draft: CompiledSch
       ),
     );
     if (user) add("blocked", `${user.label} has a rule on ${label} option ${old.label}; edit the rule first`);
-    else add("new_only", `${label} option ${old.label} was ${option ? "retired" : "removed"}`);
+    else add("new_only", `${label} option ${old.label} was ${option ? "retired" : "removed"}`, "option");
   }
   const oldValues = (was.options ?? []).map((o) => o.value);
   for (const option of options.values()) {
@@ -107,7 +109,13 @@ export function diff(live: CompiledSchema | null, draft: CompiledSchema): Change
     const was = before.get(now.key);
     if (was) changes.push(...fieldChanges(was, now, draft));
     else if (now.requirement === "required") {
-      changes.push({ class: "new_only", field: now.key, summary: `${now.label} was added as a required field`, after: now });
+      changes.push({
+        class: "new_only",
+        field: now.key,
+        summary: `${now.label} was added as a required field`,
+        after: now,
+        affects: "unanswered",
+      });
     } else changes.push({ class: "safe", field: now.key, summary: `${now.label} was added`, after: now });
   }
   if (reordered([...before.keys()], [...after])) changes.push({ class: "safe", field: null, summary: "Fields were reordered" });

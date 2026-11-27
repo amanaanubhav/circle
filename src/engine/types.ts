@@ -82,7 +82,13 @@ export type Diagnostic = { field: string | null; message: string };
 
 export type ChangeClass = "safe" | "new_only" | "blocked";
 
-export type Change = { class: ChangeClass; field: string | null; summary: string; after?: CompiledField };
+export type Change = {
+  class: ChangeClass;
+  field: string | null;
+  summary: string;
+  after?: CompiledField;
+  affects?: "unanswered" | "option";
+};
 
 export type ValidationResult =
   | { ok: true; values: Record<string, Value> }

@@ -14,9 +14,13 @@ const sections: { cls: ChangeClass; title: string; consequence: string }[] = [
   { cls: "blocked", title: "Blocked", consequence: "Nothing can be published until these are fixed." },
 ];
 
-function affectedText(n: number): string {
+function affectedText({ affected: n, affects, after }: CountedChange): string {
   if (n === 0) return "No live listings are affected.";
-  return `${plural(n, "live listing is", "live listings are")} affected. ${n === 1 ? "It stays" : "They stay"} live.`;
+  const one = n === 1;
+  if (affects === "option") return `${plural(n, "live listing uses", "live listings use")} it. ${one ? "It keeps" : "They keep"} showing it.`;
+  if (!after) return `${plural(n, "live listing has", "live listings have")} a value. ${one ? "It keeps" : "They keep"} showing it.`;
+  const what = affects === "unanswered" ? (one ? "has no value" : "have no value") : "would no longer pass";
+  return `${plural(n, "live listing", "live listings")} ${what}. ${one ? "It stays" : "They stay"} live.`;
 }
 
 export function ChangeGroups({ changes, diagnostics }: Props) {
@@ -38,7 +42,7 @@ export function ChangeGroups({ changes, diagnostics }: Props) {
                 {items.map((change, i) => (
                   <li key={i} className="grid gap-1 border-b border-rule py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-6">
                     <span>{change.summary}</span>
-                    {cls === "new_only" && <span className="text-small text-muted">{affectedText(change.affected)}</span>}
+                    {cls === "new_only" && <span className="text-small text-muted">{affectedText(change)}</span>}
                   </li>
                 ))}
                 {cls === "blocked" &&

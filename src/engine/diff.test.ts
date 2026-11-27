@@ -176,4 +176,11 @@ describe("isAffected", () => {
   ])("counts %s as %s", (_, draft, attributes, expected) => {
     expect(affected(draft, attributes)).toBe(expected);
   });
+
+  it("says whether affected listings have no answer or use a retired option", () => {
+    const [required] = diff(live, replace("battery_health", { requirement: "required" }));
+    const [retired] = diff(live, replace("storage", { options: storageOptions.map((o) => ({ ...o, retired: o.retired || o.value === "64gb" })) }));
+    const [tightened] = diff(live, replace("battery_health", { limits: { min: 0, max: 90 } }));
+    expect([required.affects, retired.affects, tightened.affects]).toEqual(["unanswered", "option", undefined]);
+  });
 });
