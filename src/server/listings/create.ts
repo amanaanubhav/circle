@@ -1,6 +1,6 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { DrizzleQueryError, eq, sql } from "drizzle-orm";
+import { and, DrizzleQueryError, eq, gt, sql } from "drizzle-orm";
 import { DatabaseError } from "pg";
 import { z } from "zod";
 import { validate } from "@/engine";
@@ -11,6 +11,8 @@ import { db } from "@/server/db";
 import { listings } from "@/server/db/schema";
 
 const MAX_LISTINGS = 2000;
+// Keeps one account from filling the total cap for everyone.
+const MAX_LISTINGS_PER_SELLER_PER_DAY = 20;
 const MAX_RUPEES = 10_000_000;
 
 const commonMessages: Record<string, string> = {
@@ -117,6 +119,13 @@ export async function createListing(input: CreateListingInput, sellerId: number)
       const [{ total }] = await tx.select({ total: sql<number>`count(*)::int` }).from(listings);
       if (total >= MAX_LISTINGS) {
         return fail(503, "listing_limit_reached", "This demo has reached its listing limit. Try again tomorrow.");
+      }
+      const [{ today }] = await tx
+        .select({ today: sql<number>`count(*)::int` })
+        .from(listings)
+        .where(and(eq(listings.sellerId, sellerId), gt(listings.createdAt, sql`now() - interval '1 day'`)));
+      if (today >= MAX_LISTINGS_PER_SELLER_PER_DAY) {
+        return fail(429, "rate_limited", "You have listed a lot today. Try again tomorrow.");
       }
       for (;;) {
         const [inserted] = await tx

@@ -155,6 +155,18 @@ describe("creating a listing", () => {
     expect(result).toMatchObject({ status: 503, error: { code: "listing_limit_reached" } });
   });
 
+  it("refuses a seller's 21st listing within a day but not another seller's", async () => {
+    await pool.query(
+      `insert into listings (number, category_id, version_id, seller_id, title, price_paise, condition, locality,
+         pin_code, client_key_hash)
+       select 100000 + i, $1, $2, $3, 'Old listing', 10000, 'like-new', 'Indiranagar', '560038', md5(i::text)
+       from generate_series(1, 20) as i`,
+      [categoryId, versionId, sellerId],
+    );
+    expect(await createListing(input(), sellerId)).toMatchObject({ status: 429, error: { code: "rate_limited" } });
+    expect(await createListing(input(), await createSeller("Ravi"))).toMatchObject({ ok: true });
+  });
+
   it("reports common field errors by key and rejects unexpected keys", () => {
     const body = { ...input(), common: { ...input().common, title: "abc" } };
     expect(parseCreateListing(body)).toMatchObject({
