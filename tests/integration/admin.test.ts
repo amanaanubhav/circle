@@ -314,6 +314,19 @@ describe("publish review, publish and history", () => {
     ]);
   });
 
+  it("counts the active listings that hold a value for each field", async () => {
+    const [seller] = await db.insert(users).values({ email: "seller@example.com", displayName: "Seller", passwordHash: "x" }).returning();
+    const { category, versionId } = await paint();
+    await listing(seller.id, category.id, versionId, { colour: "red", shade: "Crimson" });
+    await listing(seller.id, category.id, versionId, { colour: "blue" });
+    await listing(seller.id, category.id, versionId, { colour: "green" });
+    await db.execute(sql`update listings set status = 'sold' where attributes ->> 'colour' = 'green'`);
+    expect((await listFields()).map((f) => [f.key, f.listingCount])).toEqual([
+      ["colour", 2],
+      ["shade", 1],
+    ]);
+  });
+
   it("restores an old version as a new version that copies its schema", async () => {
     const { category, colour, shade, versionId } = await paint();
     await change(category.id, 1, { fieldId: colour.id, requirement: "required" }, shade.id);

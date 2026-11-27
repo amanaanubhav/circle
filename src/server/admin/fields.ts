@@ -1,9 +1,9 @@
 import "server-only";
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq, getTableColumns, sql } from "drizzle-orm";
 import { z } from "zod";
 import { fieldTypes, kindOf, type FieldConfig, type FieldType, type Option } from "@/engine";
 import { db } from "@/server/db";
-import { categories, categoryFields, fields } from "@/server/db/schema";
+import { categories, categoryFields, fields, listings } from "@/server/db/schema";
 import { AdminError, type Tx } from "./action";
 
 const MAX_OPTIONS = 50;
@@ -163,7 +163,12 @@ export async function retireOption(tx: Tx, input: z.output<typeof retireOptionIn
 
 export async function listFields() {
   const [rows, uses] = await Promise.all([
-    db.select().from(fields).orderBy(asc(fields.label)),
+    db
+      .select({ ...getTableColumns(fields), listingCount: count(listings.id) })
+      .from(fields)
+      .leftJoin(listings, and(eq(listings.status, "active"), sql`${listings.attributes} ? ${fields.key}`))
+      .groupBy(fields.id)
+      .orderBy(asc(fields.label)),
     db
       .select({ fieldId: categoryFields.fieldId, categoryId: categories.id, name: categories.name })
       .from(categoryFields)
