@@ -3,6 +3,7 @@ import {
   bigint,
   boolean,
   check,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -18,6 +19,7 @@ import type {
   FieldConfig,
   FieldType,
   Requirement,
+  Value,
   ValueKind,
 } from "@/engine/types";
 
@@ -127,4 +129,94 @@ export const categoryVersions = pgTable(
     check("category_versions_schema_check", sql`jsonb_typeof(${t.schema}) = 'object'`),
     check("category_versions_note_check", sql`char_length(${t.note}) <= 200`),
   ],
+);
+
+export const listings = pgTable(
+  "listings",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    number: integer("number").notNull().unique(),
+    categoryId: bigint("category_id", { mode: "number" }).notNull(),
+    versionId: bigint("version_id", { mode: "number" }).notNull(),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    pricePaise: bigint("price_paise", { mode: "number" }).notNull(),
+    originalPricePaise: bigint("original_price_paise", { mode: "number" }),
+    condition: text("condition", {
+      enum: ["brand-new", "like-new", "lightly-used", "regularly-used", "needs-repair"],
+    }).notNull(),
+    buyerNote: text("buyer_note").notNull().default(""),
+    locality: text("locality").notNull(),
+    city: text("city").notNull().default("Bengaluru"),
+    pinCode: text("pin_code").notNull(),
+    attributes: jsonb("attributes").$type<Record<string, Value>>().notNull().default({}),
+    status: text("status", { enum: ["active", "sold", "removed"] }).notNull().default("active"),
+    clientKeyHash: text("client_key_hash").notNull().unique(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: "listings_category_version_fk",
+      columns: [t.categoryId, t.versionId],
+      foreignColumns: [categoryVersions.categoryId, categoryVersions.id],
+    }).onDelete("restrict"),
+    index("listings_feed_idx").on(t.id.desc()).where(sql`${t.status} = 'active'`),
+    index("listings_category_feed_idx")
+      .on(t.categoryId, t.id.desc())
+      .where(sql`${t.status} = 'active'`),
+    check("listings_number_check", sql`${t.number} between 100000 and 999999`),
+    check("listings_title_check", sql`char_length(${t.title}) between 5 and 80`),
+    check("listings_description_check", sql`char_length(${t.description}) <= 2000`),
+    check("listings_price_check", sql`${t.pricePaise} between 100 and 1000000000`),
+    check("listings_original_price_check", sql`${t.originalPricePaise} > ${t.pricePaise}`),
+    check(
+      "listings_condition_check",
+      sql`${t.condition} in ('brand-new', 'like-new', 'lightly-used', 'regularly-used', 'needs-repair')`,
+    ),
+    check("listings_buyer_note_check", sql`char_length(${t.buyerNote}) <= 500`),
+    check("listings_locality_check", sql`char_length(${t.locality}) between 2 and 60`),
+    check("listings_city_check", sql`char_length(${t.city}) between 2 and 40`),
+    check("listings_pin_code_check", sql`${t.pinCode} ~ '^[1-9][0-9]{5}$'`),
+    check(
+      "listings_attributes_check",
+      sql`jsonb_typeof(${t.attributes}) = 'object' and octet_length(${t.attributes}::text) <= 16384`,
+    ),
+    check("listings_status_check", sql`${t.status} in ('active', 'sold', 'removed')`),
+  ],
+);
+
+export const listingImages = pgTable(
+  "listing_images",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    listingId: bigint("listing_id", { mode: "number" }).references(() => listings.id, {
+      onDelete: "cascade",
+    }),
+    uploadKey: text("upload_key").notNull().unique(),
+    url: text("url").notNull(),
+    thumbUrl: text("thumb_url").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("listing_images_listing_idx").on(t.listingId, t.position),
+    check("listing_images_width_check", sql`${t.width} between 1 and 8000`),
+    check("listing_images_height_check", sql`${t.height} between 1 and 8000`),
+  ],
+);
+
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    action: text("action").notNull(),
+    entity: text("entity").notNull(),
+    entityId: bigint("entity_id", { mode: "number" }),
+    summary: text("summary").notNull(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check("audit_log_summary_check", sql`char_length(${t.summary}) <= 300`)],
 );

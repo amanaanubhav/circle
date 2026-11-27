@@ -22,6 +22,20 @@
       "when": 1795801034354,
       "tag": "0002_versions_insert_only",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795801370623,
+      "tag": "0003_listings_and_images",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795801388771,
+      "tag": "0004_reset_listings",
+      "breakpoints": true
     }
   ]
 }
