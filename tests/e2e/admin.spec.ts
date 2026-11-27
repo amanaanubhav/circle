@@ -32,9 +32,10 @@ test("version history shows how many listings each version holds", async ({ page
   await openCategory(page, "mobile-phones");
   await page.goto(`${page.url()}/history`);
 
-  const versions = page.getByRole("listitem");
-  await expect(versions.filter({ hasText: /version 1\b/i })).toContainText("6 listings");
-  await expect(versions.filter({ hasText: /version 2\b/i })).toContainText("3 listings");
+  const version = (n: number) =>
+    page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: new RegExp(`^Version ${n}\\b`) }) });
+  await expect(version(1)).toContainText("6 live listings use this version.");
+  await expect(version(2)).toContainText("3 live listings use this version.");
 });
 
 test("a relabel publishes a new version, older listings keep their labels, and restore brings it back", async ({ page }) => {
@@ -45,15 +46,16 @@ test("a relabel publishes a new version, older listings keep their labels, and r
   await publishCategory(page, "washing-machines");
 
   await page.goto(`/l/${olderListing}`);
-  await expect(page.getByRole("term").filter({ hasText: /^Load type$/ })).toBeVisible();
-  await expect(page.getByRole("definition").filter({ hasText: /^Front load$/ })).toBeVisible();
+  const details = page.getByRole("region", { name: "All details" });
+  await expect(details.getByRole("term").filter({ hasText: /^Load type$/ })).toBeVisible();
+  await expect(details.getByRole("definition").filter({ hasText: /^Front load$/ })).toBeVisible();
   await expect(page.getByText("Loading type")).toHaveCount(0);
 
   await openCategory(page, "washing-machines");
   await page.goto(`${page.url()}/history`);
   await page
     .getByRole("listitem")
-    .filter({ hasText: /version 1\b/i })
+    .filter({ has: page.getByRole("heading", { name: /^Version 1\b/ }) })
     .getByRole("button", { name: "Restore this version" })
     .click();
 

@@ -46,7 +46,7 @@ export async function relabelField(page: Page, label: string, newLabel: string) 
 
 // Starts on step 1 of the Mobile phones form and ends on the check page.
 export async function fillPhoneListing(page: Page, title: string) {
-  await page.getByLabel(/^Brand/).selectOption({ label: "Samsung" });
+  await page.getByRole("combobox", { name: /^Brand/ }).selectOption({ label: "Samsung" });
   await page.getByLabel(/^Model/).fill("Galaxy S23");
   await page.getByLabel(/^Storage/).selectOption({ label: "256 GB" });
   await page.getByRole("group", { name: /^Under warranty/ }).getByRole("radio", { name: "No" }).check();
