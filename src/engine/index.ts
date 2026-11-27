@@ -4,3 +4,4 @@ export { fieldTypes, kindOf } from "./registry";
 export { fromInput, toInput } from "./input";
 export { visibleFields } from "./visibility";
 export { validate } from "./validate";
+export { formatInr, formatValue } from "./format";
