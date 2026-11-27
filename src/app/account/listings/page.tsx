@@ -15,7 +15,10 @@ export default async function YourListingsPage() {
 
   return (
     <main className="mx-auto w-full max-w-content px-4 py-8 md:px-8">
-      <h1 className="text-title">Your listings</h1>
+      <h1 id="your-listings" tabIndex={-1} className="text-title outline-none">
+        Your listings
+      </h1>
+      <p id="listing-status" role="status" className="sr-only" />
       {listings.length === 0 ? (
         <p className="mt-6">
           You have not listed anything yet.{" "}

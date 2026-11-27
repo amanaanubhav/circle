@@ -19,11 +19,16 @@ export function ListingActions({ number, title, active }: Props) {
     if (confirming) question.current?.focus();
   }, [confirming]);
 
-  function run(action: typeof markSold) {
+  function run(action: typeof markSold, done: string) {
     startTransition(async () => {
       const result = await action(number);
       setMessage(result.ok ? "" : result.message);
       setConfirming(false);
+      if (!result.ok) return;
+      // The refresh takes this button away (and the whole row on remove), so focus and the news move to the page.
+      document.getElementById("your-listings")?.focus();
+      const status = document.getElementById("listing-status");
+      if (status) status.textContent = done;
     });
   }
 
@@ -35,7 +40,7 @@ export function ListingActions({ number, title, active }: Props) {
             Remove this listing? Buyers will no longer see it.
           </p>
           <div className="mt-2 flex flex-wrap gap-4">
-            <button type="button" className={destructive} disabled={pending} onClick={() => run(removeListing)}>
+            <button type="button" className={destructive} disabled={pending} onClick={() => run(removeListing, `${title} was removed.`)}>
               Remove listing
             </button>
             <Button type="button" variant="quiet" disabled={pending} onClick={() => setConfirming(false)}>
@@ -46,7 +51,7 @@ export function ListingActions({ number, title, active }: Props) {
       ) : (
         <div className="flex flex-wrap gap-4">
           {active && (
-            <Button type="button" variant="secondary" disabled={pending} onClick={() => run(markSold)}>
+            <Button type="button" variant="secondary" disabled={pending} onClick={() => run(markSold, `${title} is marked as sold.`)}>
               Mark as sold<span className="sr-only">: {title}</span>
             </Button>
           )}
