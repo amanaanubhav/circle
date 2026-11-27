@@ -1,6 +1,7 @@
 "use server";
 
 import { adminAction } from "./action";
+import { setCategoryFields as setCategoryFieldsService, setCategoryFieldsInput } from "./assignments";
 import {
   archiveCategory as archiveCategoryService,
   archiveCategoryInput,
@@ -104,5 +105,18 @@ export const archiveCategory = adminAction(archiveCategoryInput, async (tx, inpu
   return {
     data: null,
     audit: { action: "archive", entity: "category", entityId: category.id, summary: `Archived ${category.name}` },
+  };
+});
+
+export const setCategoryFields = adminAction(setCategoryFieldsInput, async (tx, input) => {
+  const { category, revision } = await setCategoryFieldsService(tx, input);
+  return {
+    data: { revision },
+    audit: {
+      action: "update",
+      entity: "category",
+      entityId: category.id,
+      summary: `Saved ${input.rows.length} fields of ${category.name} as revision ${revision}`,
+    },
   };
 });

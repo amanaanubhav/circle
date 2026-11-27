@@ -1,6 +1,8 @@
 import { sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
+import type { Condition } from "@/engine";
 import { AdminError, type Tx } from "@/server/admin/action";
+import { setCategoryFields } from "@/server/admin/assignments";
 import { createCategory, listCategoriesForAdmin, moveCategory } from "@/server/admin/categories";
 import { createField, listFields, retireField, retireOption, updateField } from "@/server/admin/fields";
 import { db } from "@/server/db";
@@ -113,5 +115,57 @@ describe("categories", () => {
     await expect(run((tx) => createCategory(tx, { name: "One more", groupLabel: null, copyFrom: null }))).rejects.toThrow(
       "at most 50 categories",
     );
+  });
+});
+
+describe("category field assignments", () => {
+  async function paint() {
+    const colour = await field("Colour");
+    const shade = await field("Shade", "text");
+    const category = await run((tx) => createCategory(tx, { name: "Paint", groupLabel: null, copyFrom: null }));
+    return { colour, shade, category };
+  }
+
+  function row(fieldId: number, showWhen: Condition | null = null) {
+    return { fieldId, group: "Details", requirement: "optional" as const, showWhen, allowedOptions: null, highlight: false };
+  }
+
+  const redOnly: Condition = { match: "all", rules: [{ field: "colour", op: "is", value: "red" }] };
+
+  it("saves the rows in order and bumps the revision", async () => {
+    const { colour, shade, category } = await paint();
+    const saved = await run((tx) =>
+      setCategoryFields(tx, { categoryId: category.id, expectedRevision: 0, rows: [row(colour.id), row(shade.id, redOnly)] }),
+    );
+    expect(saved.revision).toBe(1);
+    expect((await listCategoriesForAdmin())[0].fieldCount).toBe(2);
+  });
+
+  it("refuses a save made against an older revision", async () => {
+    const { colour, category } = await paint();
+    await run((tx) => setCategoryFields(tx, { categoryId: category.id, expectedRevision: 0, rows: [row(colour.id)] }));
+    await expect(
+      run((tx) => setCategoryFields(tx, { categoryId: category.id, expectedRevision: 0, rows: [] })),
+    ).rejects.toThrow("changed by someone else");
+  });
+
+  it("refuses a rule that points at a later field", async () => {
+    const { colour, shade, category } = await paint();
+    const backward: Condition = { match: "all", rules: [{ field: "shade", op: "answered" }] };
+    await expect(
+      run((tx) =>
+        setCategoryFields(tx, { categoryId: category.id, expectedRevision: 0, rows: [row(colour.id, backward), row(shade.id)] }),
+      ),
+    ).rejects.toThrow("placed before it");
+  });
+
+  it("refuses an operator the source field does not offer", async () => {
+    const { colour, shade, category } = await paint();
+    const atLeast: Condition = { match: "all", rules: [{ field: "colour", op: "at_least", value: 3 }] };
+    await expect(
+      run((tx) =>
+        setCategoryFields(tx, { categoryId: category.id, expectedRevision: 0, rows: [row(colour.id), row(shade.id, atLeast)] }),
+      ),
+    ).rejects.toThrow("cannot be compared with at least");
   });
 });

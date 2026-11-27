@@ -11,7 +11,7 @@ const RESERVED_KEYS = new Set(["constructor", "prototype"]);
 
 const id = z.int().positive();
 const label = z.string().trim().min(1).max(80);
-const value = z.union([
+export const fieldValue = z.union([
   z.string().max(2000),
   z.number(),
   z.boolean(),
@@ -29,7 +29,7 @@ const settings = {
   minItems: z.int().min(0).max(MAX_OPTIONS).optional(),
   maxItems: z.int().min(1).max(MAX_OPTIONS).optional(),
   range: z.enum(["any", "past", "future"]).optional(),
-  default: value.optional(),
+  default: fieldValue.optional(),
 };
 
 export const createFieldInput = z.strictObject({
