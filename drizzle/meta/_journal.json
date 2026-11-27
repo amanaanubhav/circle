@@ -8,6 +8,20 @@
       "when": 1795800893076,
       "tag": "0000_categories_and_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795801028570,
+      "tag": "0001_category_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795801034354,
+      "tag": "0002_versions_insert_only",
+      "breakpoints": true
     }
   ]
 }

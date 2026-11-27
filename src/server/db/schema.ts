@@ -10,8 +10,16 @@ import {
   primaryKey,
   text,
   timestamp,
+  unique,
 } from "drizzle-orm/pg-core";
-import type { Condition, FieldConfig, FieldType, Requirement, ValueKind } from "@/engine/types";
+import type {
+  CompiledSchema,
+  Condition,
+  FieldConfig,
+  FieldType,
+  Requirement,
+  ValueKind,
+} from "@/engine/types";
 
 export const categories = pgTable(
   "categories",
@@ -94,5 +102,29 @@ export const categoryFields = pgTable(
       "category_fields_show_when_check",
       sql`${t.showWhen} is null or jsonb_typeof(${t.showWhen}) = 'object'`,
     ),
+  ],
+);
+
+export const categoryVersions = pgTable(
+  "category_versions",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    categoryId: bigint("category_id", { mode: "number" })
+      .notNull()
+      .references(() => categories.id, { onDelete: "restrict" }),
+    version: integer("version").notNull(),
+    checksum: text("checksum").notNull(),
+    schema: jsonb("schema").$type<CompiledSchema>().notNull(),
+    changeReport: jsonb("change_report").notNull().default([]),
+    note: text("note"),
+    publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("category_versions_category_version_unique").on(t.categoryId, t.version),
+    unique("category_versions_category_id_unique").on(t.categoryId, t.id),
+    check("category_versions_version_check", sql`${t.version} > 0`),
+    check("category_versions_checksum_check", sql`${t.checksum} ~ '^[0-9a-f]{64}$'`),
+    check("category_versions_schema_check", sql`jsonb_typeof(${t.schema}) = 'object'`),
+    check("category_versions_note_check", sql`char_length(${t.note}) <= 200`),
   ],
 );
