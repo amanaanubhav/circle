@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { Anek_Latin } from "next/font/google";
 import "./globals.css";
+
+const anekLatin = Anek_Latin({ subsets: ["latin", "latin-ext"], variable: "--font-anek-latin" });
 
 export const metadata: Metadata = {
   title: "Circle",
@@ -8,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN">
+    <html lang="en-IN" className={anekLatin.variable}>
       <body>{children}</body>
     </html>
   );

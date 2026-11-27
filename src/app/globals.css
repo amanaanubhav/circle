@@ -1,1 +1,76 @@
 @import "tailwindcss" source("..");
+
+@theme {
+  --color-*: initial;
+  --color-paper: #ffffff;
+  --color-ledger: #eef2fb;
+  --color-copy: #fbe9ef;
+  --color-ink: #161b2e;
+  --color-muted: #525c75;
+  --color-ruling: #1b3a8f;
+  --color-rule: #b9c5e8;
+  --color-control: #5e6c9a;
+  --color-serial: #b4182d;
+  --color-passed: #1f6b45;
+
+  --text-*: initial;
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.125rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-label: 1rem;
+  --text-label--line-height: 1.5rem;
+  --text-label--font-weight: 500;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.625rem;
+  --text-lead--font-weight: 600;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.875rem;
+  --text-title--font-weight: 600;
+  --text-price: 2rem;
+  --text-price--line-height: 2.25rem;
+  --text-price--font-weight: 600;
+
+  --radius-*: initial;
+  --radius: 0.25rem;
+
+  --container-form: 37.5rem;
+  --container-content: 75rem;
+  --breakpoint-lg: 75rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-anek-latin);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    accent-color: var(--color-ruling);
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  ::selection {
+    background-color: var(--color-rule);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ruling);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  input,
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+}
