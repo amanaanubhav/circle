@@ -142,7 +142,7 @@ export function Flow({ schema, initial, changed, onSchemaChanged }: Props) {
         setServerErrors(split.attributes);
         setCommonErrors((current) => ({ ...current, ...split.common }));
         return showProblems(split.step, [
-          ...Object.entries(split.attributes).map(([id, message]) => ({ id, message })),
+          ...Object.entries(split.attributes).map(([key, message]) => ({ id: `f-${key}`, message })),
           ...Object.entries(split.common).map(([key, message]) => ({ id: `common-${key}`, message })),
         ]);
       }

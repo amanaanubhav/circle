@@ -39,7 +39,7 @@ export function useSchemaForm(schema: CompiledSchema, initialRaw: Record<string,
   function validateAll(): { id: string; message: string }[] {
     const all = check(schema, values);
     setShown(all);
-    return schema.fields.filter((field) => all[field.key]).map((field) => ({ id: field.key, message: all[field.key] }));
+    return schema.fields.filter((field) => all[field.key]).map((field) => ({ id: `f-${field.key}`, message: all[field.key] }));
   }
 
   return { raw, values, visible, errors, onChange, onBlur, validateAll };

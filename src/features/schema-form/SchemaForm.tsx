@@ -114,7 +114,7 @@ export function SchemaForm({ schema, raw, errors, onChange, onBlur }: Props) {
                   className={field.showWhen ? "border-l-2 border-rule pl-4" : undefined}
                 >
                   <Field
-                    id={field.key}
+                    id={`f-${field.key}`}
                     label={labelOf(field)}
                     requirement={field.requirement}
                     help={field.help}
