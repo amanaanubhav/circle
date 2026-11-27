@@ -2,11 +2,14 @@ import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/v1/listings/route";
-import { getListing, listActiveListings } from "@/server/listings";
+import { getListing, listActiveListings, yourListings } from "@/server/listings";
+import { markSold, removeListing } from "@/server/listings/actions";
 import { createListing, parseCreateListing, type CreateListingInput } from "@/server/listings/create";
 import { pool, resetTables } from "./db";
 
 const session = vi.hoisted(() => ({ user: null as { id: number } | null }));
+
+vi.mock("next/cache", () => ({ refresh: () => {} }));
 
 vi.mock("@/server/auth/current-user", () => ({
   getCurrentUser: async () => session.user,
@@ -237,5 +240,46 @@ describe("reading listings", () => {
     const listing = await getListing(100001);
     expect(listing).toMatchObject({ versionId, version: 1, sellerName: "Asha", images: [] });
     expect(listing?.schema.fields.map((field) => field.key)).toEqual(["brand", "under_warranty", "warranty_expiry"]);
+  });
+});
+
+describe("seller listing actions", () => {
+  async function listingOf(owner: number) {
+    const result = await createListing(input(), owner);
+    if (!result.ok) throw new Error(result.error.message);
+    return result.number;
+  }
+
+  async function statusOf(number: number) {
+    const { rows } = await pool.query("select status from listings where number = $1", [number]);
+    return rows[0].status;
+  }
+
+  it("lets a seller mark their own listing sold and then remove it", async () => {
+    const number = await listingOf(sellerId);
+    expect(await markSold(number)).toEqual({ ok: true });
+    expect(await statusOf(number)).toBe("sold");
+    expect(await removeListing(number)).toEqual({ ok: true });
+    expect(await statusOf(number)).toBe("removed");
+    expect(await yourListings()).toEqual([]);
+  });
+
+  it("never touches another seller's listing", async () => {
+    const number = await listingOf(await createSeller("Ravi"));
+    expect(await markSold(number)).toMatchObject({ ok: false });
+    expect(await removeListing(number)).toMatchObject({ ok: false });
+    expect(await statusOf(number)).toBe("active");
+    expect(await yourListings()).toEqual([]);
+  });
+
+  it("refuses a seller who is signed out", async () => {
+    const number = await listingOf(sellerId);
+    session.user = null;
+    await expect(markSold(number)).rejects.toThrow("redirect to sign in");
+    expect(await statusOf(number)).toBe("active");
+  });
+
+  it("rejects a listing number of the wrong shape", async () => {
+    expect(await markSold("100001 or 1=1")).toMatchObject({ ok: false });
   });
 });
