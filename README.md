@@ -30,14 +30,15 @@ cp .env.example .env
 docker compose up --build
 ```
 
-This starts Postgres, migrates and seeds it, and serves the production build at http://127.0.0.1:3000.
+This starts Postgres, creates the `app_runtime` role, migrates and seeds it as the owner, and serves the production
+build at http://127.0.0.1:3000, connected as `app_runtime`.
 
 ## Environment variables
 
 | Name | Used for |
 |---|---|
 | `DATABASE_URL` | Postgres connection string |
-| `RUNTIME_DB_PASSWORD` | Password given to the `app_runtime` role by `db:role` |
+| `RUNTIME_DB_PASSWORD` | Password of the `app_runtime` role, set by `db:role` or on a fresh compose volume |
 | `ADMIN_EMAIL` | Email of the admin account the seed creates |
 | `ADMIN_PASSWORD` | Password of that admin account, at least 10 characters |
 | `SEED_SELLER_PASSWORD` | Password of every demo seller account, at least 10 characters |

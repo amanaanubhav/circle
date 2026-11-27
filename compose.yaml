@@ -5,7 +5,7 @@ services:
       POSTGRES_USER: circle
       POSTGRES_PASSWORD: circle
       POSTGRES_DB: circle
-      RUNTIME_DB_PASSWORD: ${RUNTIME_DB_PASSWORD:-}
+      RUNTIME_DB_PASSWORD: ${RUNTIME_DB_PASSWORD:-circle-runtime}
     ports:
       - "127.0.0.1:5432:5432"
     healthcheck:
@@ -33,7 +33,7 @@ services:
     build: .
     env_file: .env
     environment:
-      DATABASE_URL: postgres://circle:circle@db:5432/circle
+      DATABASE_URL: postgres://app_runtime:${RUNTIME_DB_PASSWORD:-circle-runtime}@db:5432/circle
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
