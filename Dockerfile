@@ -6,10 +6,17 @@ FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN corepack enable pnpm && pnpm install --frozen-lockfile
 
+FROM deps AS tools
+COPY . .
+# drizzle.config.ts loads .env, which the image leaves out; compose passes the variables instead
+RUN touch .env
+CMD ["pnpm", "db:reset"]
+
 FROM base AS build
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN corepack enable pnpm && pnpm build
+# the env module parses on import while the build collects routes; nothing connects at build time
+RUN corepack enable pnpm && mkdir -p public && DATABASE_URL=postgres://build@localhost/build pnpm build
 
 FROM base AS runner
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000

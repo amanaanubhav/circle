@@ -16,3 +16,4 @@ Dockerfile
 .dockerignore
 PROGRESS.md
 PRODUCT.md
+playwright.config.ts
