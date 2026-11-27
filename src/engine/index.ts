@@ -6,3 +6,4 @@ export { visibleFields } from "./visibility";
 export { validate } from "./validate";
 export { formatInr, formatValue } from "./format";
 export { canonicalJson, compile } from "./compile";
+export { diff, isAffected } from "./diff";
