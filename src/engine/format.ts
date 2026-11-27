@@ -1,7 +1,8 @@
 import type { CompiledField, Value } from "./types";
 import { isDate } from "./values";
 
-const numbers = new Intl.NumberFormat("en-IN");
+// min2 leaves four-digit numbers such as years ungrouped: 2023, but 12,000.
+const numbers = new Intl.NumberFormat("en-IN", { useGrouping: "min2" });
 const dates = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const lists = new Intl.ListFormat("en-IN", { type: "conjunction" });
 const rupees = new Intl.NumberFormat("en-IN", {

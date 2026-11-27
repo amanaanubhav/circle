@@ -15,6 +15,7 @@ describe("formatValue", () => {
   it.each<[string, CompiledField, Value, string]>([
     ["text as written", field("title", "text"), "Pixel 8", "Pixel 8"],
     ["a number with en-IN grouping", field("km", "number"), 123456.5, "1,23,456.5"],
+    ["a four-digit number such as a year without a separator", field("year", "number"), 2023, "2023"],
     ["a number with its unit", field("screen", "number", { unit: "in" }), 6.1, "6.1 in"],
     ["a percentage without a space", field("battery", "number", { unit: "%" }), 85, "85%"],
     ["true as Yes", field("boxed", "boolean"), true, "Yes"],
