@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Anek_Latin } from "next/font/google";
+import { connection } from "next/server";
 import { SiteFooter } from "@/ui/SiteFooter";
 import { SiteHeader } from "@/ui/SiteHeader";
 import "./globals.css";
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
   description: "Buy and sell pre-owned things in Bengaluru.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // The nonce-based CSP in proxy.ts only works on pages rendered per request.
+  await connection();
   return (
     <html lang="en-IN" className={anekLatin.variable}>
       <body className="flex min-h-dvh flex-col">
