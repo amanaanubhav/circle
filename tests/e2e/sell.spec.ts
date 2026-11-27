@@ -40,7 +40,7 @@ test("a new seller publishes a phone that buyers can then find", async ({ page }
   await expect(page.getByText(title)).toBeVisible();
 
   await page.goto("/account/listings");
-  await page.getByRole("button", { name: `Remove: ${title}` }).click();
+  await page.getByRole("listitem").filter({ hasText: title }).getByRole("button", { name: /^Remove/ }).click();
   await page.getByRole("button", { name: "Remove listing" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Your listings" })).toBeFocused();
   await expect(page.getByRole("status")).toHaveText(`${title} was removed.`);
