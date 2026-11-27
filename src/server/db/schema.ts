@@ -22,6 +22,7 @@ import type {
   Value,
   ValueKind,
 } from "@/engine/types";
+import { users } from "@/server/auth/schema";
 
 export const categories = pgTable(
   "categories",
@@ -151,6 +152,9 @@ export const listings = pgTable(
     pinCode: text("pin_code").notNull(),
     attributes: jsonb("attributes").$type<Record<string, Value>>().notNull().default({}),
     status: text("status", { enum: ["active", "sold", "removed"] }).notNull().default("active"),
+    sellerId: bigint("seller_id", { mode: "number" })
+      .notNull()
+      .references(() => users.id),
     clientKeyHash: text("client_key_hash").notNull().unique(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -165,6 +169,7 @@ export const listings = pgTable(
     index("listings_category_feed_idx")
       .on(t.categoryId, t.id.desc())
       .where(sql`${t.status} = 'active'`),
+    index("listings_seller_idx").on(t.sellerId, t.id.desc()),
     check("listings_number_check", sql`${t.number} between 100000 and 999999`),
     check("listings_title_check", sql`char_length(${t.title}) between 5 and 80`),
     check("listings_description_check", sql`char_length(${t.description}) <= 2000`),
@@ -215,6 +220,7 @@ export const auditLog = pgTable(
     action: text("action").notNull(),
     entity: text("entity").notNull(),
     entityId: bigint("entity_id", { mode: "number" }),
+    actorId: bigint("actor_id", { mode: "number" }).references(() => users.id),
     summary: text("summary").notNull(),
     at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
   },
