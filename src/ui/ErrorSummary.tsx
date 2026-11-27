@@ -12,7 +12,7 @@ export function ErrorSummary({ errors }: Props) {
   }, []);
 
   return (
-    <div ref={ref} tabIndex={-1} aria-labelledby="error-summary-title" className="border-2 border-serial p-4 outline-none md:p-6">
+    <div ref={ref} tabIndex={-1} role="alert" aria-labelledby="error-summary-title" className="border-2 border-serial p-4 outline-none md:p-6">
       <h2 id="error-summary-title" className="text-lead">
         There is a problem
       </h2>
