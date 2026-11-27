@@ -81,3 +81,11 @@ export type CompiledSchema = { fields: CompiledField[] };
 export type Diagnostic = { field: string | null; message: string };
 
 export type ChangeClass = "safe" | "new_only" | "blocked";
+
+export type Change = { class: ChangeClass; field: string | null; summary: string; after?: CompiledField };
+
+export type ValidationResult =
+  | { ok: true; values: Record<string, Value> }
+  | { ok: false; errors: Record<string, string> };
+
+export type RawInput = string | string[] | { l: string; w: string; h: string };
