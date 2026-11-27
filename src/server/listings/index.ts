@@ -2,7 +2,6 @@ import "server-only";
 import { and, asc, desc, eq, inArray, lt, ne, type SQL } from "drizzle-orm";
 import { formatValue, visibleFields, type CompiledSchema, type Value } from "@/engine";
 import { requireUser } from "@/server/auth/current-user";
-import { users } from "@/server/auth/schema";
 import { db } from "@/server/db";
 import { categories, categoryVersions, listingImages, listings } from "@/server/db/schema";
 
@@ -88,12 +87,10 @@ export async function getListing(number: number) {
       versionId: listings.versionId,
       version: categoryVersions.version,
       schema: categoryVersions.schema,
-      sellerName: users.displayName,
     })
     .from(listings)
     .innerJoin(categories, eq(categories.id, listings.categoryId))
     .innerJoin(categoryVersions, eq(categoryVersions.id, listings.versionId))
-    .innerJoin(users, eq(users.id, listings.sellerId))
     .where(and(eq(listings.number, number), eq(listings.status, "active")));
   if (!row) return null;
   const { id, ...listing } = row;

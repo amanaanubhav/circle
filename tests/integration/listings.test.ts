@@ -234,11 +234,12 @@ describe("reading listings", () => {
     expect(await getListing(200000)).toBeNull();
   });
 
-  it("reads one listing with its pinned schema and the seller's name", async () => {
+  it("reads one listing with its pinned schema and nothing about the seller", async () => {
     await insertListings(1);
     await publish(2);
     const listing = await getListing(100001);
-    expect(listing).toMatchObject({ versionId, version: 1, sellerName: "Asha", images: [] });
+    expect(listing).toMatchObject({ versionId, version: 1, images: [] });
+    expect(Object.keys(listing ?? {}).filter((key) => key.startsWith("seller"))).toEqual([]);
     expect(listing?.schema.fields.map((field) => field.key)).toEqual(["brand", "under_warranty", "warranty_expiry"]);
   });
 });
