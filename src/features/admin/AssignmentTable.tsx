@@ -58,22 +58,24 @@ export function AssignmentTable({ rows, selected, fillRates, onSelect, onMove }:
                   <td className="px-3 py-2 leading-11">{typeLabels[row.type]}</td>
                   <td className="px-3 py-2 leading-11">{requirementWords[row.requirement]}</td>
                   <td className="px-3 py-2 whitespace-nowrap">
-                    <Button
-                      type="button"
-                      variant="quiet"
-                      disabled={!canMove(rows, index, -1)}
-                      onClick={() => onMove(index, -1)}
-                    >
-                      Move up<span className="sr-only"> {row.label}</span>
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="quiet"
-                      disabled={!canMove(rows, index, 1)}
-                      onClick={() => onMove(index, 1)}
-                    >
-                      Move down<span className="sr-only"> {row.label}</span>
-                    </Button>
+                    <div className="flex flex-col items-start">
+                      <Button
+                        type="button"
+                        variant="quiet"
+                        disabled={!canMove(rows, index, -1)}
+                        onClick={() => onMove(index, -1)}
+                      >
+                        Move up<span className="sr-only"> {row.label}</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="quiet"
+                        disabled={!canMove(rows, index, 1)}
+                        onClick={() => onMove(index, 1)}
+                      >
+                        Move down<span className="sr-only"> {row.label}</span>
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ),

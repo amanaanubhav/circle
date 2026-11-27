@@ -136,7 +136,7 @@ export function CategoryEditor({ categoryId, name, status, revision: initialRevi
           </Button>
         ))}
       </div>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem_22rem]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_18rem_22rem]">
         <div className={`space-y-6 lg:block ${tab === "fields" ? "" : "hidden"}`}>
           <p aria-live="polite" className="font-medium text-serial">
             {notice}
