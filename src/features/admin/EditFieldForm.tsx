@@ -11,14 +11,11 @@ import { Field } from "@/ui/Field";
 import { Textarea } from "@/ui/Textarea";
 import { TextInput } from "@/ui/TextInput";
 import { settingsText, toConfig, type SettingKey, type SettingsText } from "./field-settings";
+import { plural } from "./plural";
 import { SettingInputs } from "./SettingInputs";
 import { typeLabels } from "./type-labels";
 
 type LibraryField = Awaited<ReturnType<typeof listFields>>[number];
-
-function count(n: number, one: string, many: string) {
-  return `${n} ${n === 1 ? one : many}`;
-}
 
 export function EditFieldForm({ field }: { field: LibraryField }) {
   const router = useRouter();
@@ -70,8 +67,8 @@ export function EditFieldForm({ field }: { field: LibraryField }) {
     );
   }
 
-  const listings = count(field.listingCount, "listing", "listings");
-  const categories = count(field.usedIn.length, "category", "categories");
+  const listings = plural(field.listingCount, "listing", "listings");
+  const categories = plural(field.usedIn.length, "category", "categories");
 
   return (
     <div className="max-w-form space-y-12">
