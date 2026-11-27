@@ -1,8 +1,10 @@
 import { asc, count, eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
+import { users } from "@/server/auth/schema";
 import { db } from "@/server/db";
 import { categories, categoryVersions, listings as listingRows } from "@/server/db/schema";
 import { listings } from "../../seed/data/listings";
+import { sellers } from "../../seed/data/sellers";
 import { story } from "../../seed/data/story";
 
 vi.hoisted(() => {
@@ -39,7 +41,11 @@ describe("nightly reset", () => {
       .update(listingRows)
       .set({ title: "Changed by a visitor", status: "removed" })
       .where(eq(listingRows.number, listings[0].number));
+    await db.insert(users).values({ email: "visitor@example.test", displayName: "Visitor", passwordHash: "x" });
     expect((await reset("Bearer test-cron-secret")).status).toBe(200);
+
+    const emails = (await db.select({ email: users.email }).from(users)).map((user) => user.email).sort();
+    expect(emails).toEqual(["admin@example.test", ...sellers.map((seller) => seller.email)].sort());
 
     const rows = await db
       .select({ number: listingRows.number, title: listingRows.title, status: listingRows.status })

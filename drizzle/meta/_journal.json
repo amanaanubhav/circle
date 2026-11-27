@@ -50,6 +50,13 @@
       "when": 1795801780017,
       "tag": "0006_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795804557065,
+      "tag": "0007_reset_accounts",
+      "breakpoints": true
     }
   ]
 }
