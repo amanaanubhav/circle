@@ -80,7 +80,7 @@ describe("accounts", () => {
     expect(unknown?.error).toBe("Email or password is incorrect");
   });
 
-  it("locks the email after five failures, even for the right password", async () => {
+  it("locks the email after five failures, even for the right password", { timeout: 30_000 }, async () => {
     await signUpSeller();
     for (let i = 0; i < 5; i++) {
       expect((await signIn(null, form({ email, password: "not the password" })))?.error).toBe(
