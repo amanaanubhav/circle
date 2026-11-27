@@ -12,7 +12,7 @@ type ActionResult = { ok: true } | { ok: false; message: string };
 const listingNumber = z.int().min(100_000).max(999_999);
 
 async function setStatus(number: unknown, status: "sold" | "removed", from: SQL): Promise<ActionResult> {
-  const user = await requireUser("/your-listings");
+  const user = await requireUser("/account/listings");
   const parsed = listingNumber.safeParse(number);
   if (!parsed.success) return { ok: false, message: "We could not find that listing." };
   const updated = await db

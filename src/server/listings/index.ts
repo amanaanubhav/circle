@@ -111,7 +111,7 @@ export async function getListing(number: number) {
 }
 
 export async function yourListings() {
-  const user = await requireUser("/your-listings");
+  const user = await requireUser("/account/listings");
   return db
     .select({
       number: listings.number,
