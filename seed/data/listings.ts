@@ -1,4 +1,10 @@
 import type { Value } from "../../src/engine/types";
+import { todayInIndia } from "../../src/lib/today";
+
+// warranty_expiry only accepts future dates, so they move with the day the seed runs
+function daysFromNow(days: number): string {
+  return todayInIndia(new Date(Date.now() + days * 86_400_000));
+}
 
 export type ListingCondition = "brand-new" | "like-new" | "lightly-used" | "regularly-used" | "needs-repair";
 
@@ -188,7 +194,7 @@ export const listings: SeedListing[] = [
       color: "Cosmic Blue",
       purchase_year: 2026,
       under_warranty: true,
-      warranty_expiry: "2027-10-28",
+      warranty_expiry: daysFromNow(335),
       original_box: true,
       original_bill: true,
       accessories: ["charger", "cable"],
@@ -386,7 +392,7 @@ export const listings: SeedListing[] = [
     sellerEmail: "deepa.nair@example.org",
     title: "HP Victus 15, 16 GB RAM",
     description:
-      "Bought it for gaming during my notice period and barely touched it once the new job started. Runs most games on medium without getting too hot. HP Care Pack is registered till June 2028 and goes with the bill.",
+      "Bought it for gaming during my notice period and barely touched it once the new job started. Runs most games on medium without getting too hot. HP Care Pack has about a year and a half left and goes with the bill.",
     price: 46000,
     originalPrice: 64990,
     condition: "like-new",
@@ -406,7 +412,7 @@ export const listings: SeedListing[] = [
       battery_health: 92,
       purchase_year: 2025,
       under_warranty: true,
-      warranty_expiry: "2028-06-20",
+      warranty_expiry: daysFromNow(571),
       original_bill: true,
       accessories: ["charger"],
     },
@@ -590,7 +596,7 @@ export const listings: SeedListing[] = [
     sellerEmail: "deepa.nair@example.org",
     title: "LG 7 kg front load",
     description:
-      "Moving abroad in January and clearing out all the appliances. Runs quietly with no leaks, drum and door seal are clean. Bill and the extended warranty card are with me, valid till January 2028.",
+      "Moving abroad in January and clearing out all the appliances. Runs quietly with no leaks, drum and door seal are clean. Bill and the extended warranty card are with me, it has more than a year left.",
     price: 16000,
     originalPrice: 33990,
     condition: "lightly-used",
@@ -606,7 +612,7 @@ export const listings: SeedListing[] = [
       wash_program: "fully-automatic",
       purchase_year: 2023,
       under_warranty: true,
-      warranty_expiry: "2028-01-15",
+      warranty_expiry: daysFromNow(414),
       original_bill: true,
     },
     listedDaysAgo: 5,
@@ -723,7 +729,7 @@ export const listings: SeedListing[] = [
     sellerEmail: "karthik.gowda@example.org",
     title: "Nothing Phone (2a), 256 GB",
     description:
-      "Bought it in March, then work handed out iPhones so this one is extra. No marks anywhere, it had a guard and a clear case from day one. Bill and box with me, plus the Croma extended warranty till 2028.",
+      "Bought it in March, then work handed out iPhones so this one is extra. No marks anywhere, it had a guard and a clear case from day one. Bill and box with me, plus over a year left on the Croma extended warranty.",
     price: 18000,
     originalPrice: 27999,
     condition: "like-new",
@@ -741,7 +747,7 @@ export const listings: SeedListing[] = [
       battery_health: 98,
       purchase_year: 2026,
       under_warranty: true,
-      warranty_expiry: "2028-03-12",
+      warranty_expiry: daysFromNow(471),
       original_box: true,
       original_bill: true,
       accessories: ["cable", "case", "screen-guard"],
