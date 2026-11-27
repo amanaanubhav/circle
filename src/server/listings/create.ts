@@ -1,6 +1,7 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { eq, sql } from "drizzle-orm";
+import { DrizzleQueryError, eq, sql } from "drizzle-orm";
+import { DatabaseError } from "pg";
 import { z } from "zod";
 import { validate } from "@/engine";
 import { todayInIndia } from "@/lib/today";
@@ -24,26 +25,35 @@ const commonMessages: Record<string, string> = {
   pinCode: "Enter a six-digit PIN code",
 };
 
+// Postgres counts code points, where zod counts UTF-16 units, and refuses NUL in text.
+const text = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .refine((s) => !s.includes("\0") && [...s].length >= min && [...s].length <= max);
+
 const createListingInput = z.strictObject({
   categoryId: z.int().positive(),
   versionId: z.int().positive(),
   clientKey: z.string().regex(/^[A-Za-z0-9_-]{22,64}$/),
   common: z
     .strictObject({
-      title: z.string().trim().min(5).max(80),
-      description: z.string().trim().max(2000).default(""),
+      title: text(5, 80),
+      description: text(0, 2000).default(""),
       priceRupees: z.int().min(1).max(MAX_RUPEES),
       originalPriceRupees: z.int().max(MAX_RUPEES).optional(),
       condition: z.enum(["brand-new", "like-new", "lightly-used", "regularly-used", "needs-repair"]),
-      buyerNote: z.string().trim().max(500).default(""),
-      locality: z.string().trim().min(2).max(60),
-      city: z.string().trim().min(2).max(40).default("Bengaluru"),
+      buyerNote: text(0, 500).default(""),
+      locality: text(2, 60),
+      city: text(2, 40).default("Bengaluru"),
       pinCode: z.string().regex(/^[1-9][0-9]{5}$/),
     })
     .refine((c) => c.originalPriceRupees === undefined || c.originalPriceRupees > c.priceRupees, {
       path: ["originalPriceRupees"],
     }),
-  attributes: z.record(z.string(), z.unknown()),
+  attributes: z
+    .record(z.string(), z.unknown())
+    .refine((attributes) => Object.values(attributes).flat().every((v) => typeof v !== "string" || !v.includes("\0"))),
 });
 
 export type CreateListingInput = z.infer<typeof createListingInput>;
@@ -100,45 +110,50 @@ export async function createListing(input: CreateListingInput, sellerId: number)
     const fields = Object.fromEntries(Object.entries(result.errors).map(([k, v]) => [`attributes.${k}`, v]));
     return fail(422, "validation_failed", "Some answers need fixing.", { fields });
   }
-  if (Buffer.byteLength(JSON.stringify(result.values)) > 16_384) {
+  const { common } = input;
+  try {
+    return await db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('create_listing'))`);
+      const [{ total }] = await tx.select({ total: sql<number>`count(*)::int` }).from(listings);
+      if (total >= MAX_LISTINGS) {
+        return fail(503, "listing_limit_reached", "This demo has reached its listing limit. Try again tomorrow.");
+      }
+      for (;;) {
+        const [inserted] = await tx
+          .insert(listings)
+          .values({
+            number: randomInt(100_000, 1_000_000),
+            categoryId: input.categoryId,
+            versionId: version.id,
+            sellerId,
+            title: common.title,
+            description: common.description,
+            pricePaise: common.priceRupees * 100,
+            originalPricePaise: common.originalPriceRupees === undefined ? null : common.originalPriceRupees * 100,
+            condition: common.condition,
+            buyerNote: common.buyerNote,
+            locality: common.locality,
+            city: common.city,
+            pinCode: common.pinCode,
+            attributes: result.values,
+            clientKeyHash,
+          })
+          .onConflictDoNothing()
+          .returning({ number: listings.number });
+        if (inserted) return { ok: true, number: inserted.number } as const;
+        // The conflict was either the client key (a concurrent retry) or the random number.
+        const raced = await findByKey(tx, clientKeyHash, sellerId);
+        if (raced) return raced;
+      }
+    });
+  } catch (error) {
+    // The CHECKs stay the authority; the attributes size is measured on jsonb::text, not JSON.stringify.
+    if (!(error instanceof DrizzleQueryError && error.cause instanceof DatabaseError && error.cause.code === "23514")) {
+      throw error;
+    }
+    const tooLong = error.cause.constraint === "listings_attributes_check";
     return fail(422, "validation_failed", "Some answers need fixing.", {
-      fields: { attributes: "These details are too long to save" },
+      fields: tooLong ? { attributes: "These details are too long to save" } : {},
     });
   }
-
-  const { common } = input;
-  return db.transaction(async (tx) => {
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('create_listing'))`);
-    const [{ total }] = await tx.select({ total: sql<number>`count(*)::int` }).from(listings);
-    if (total >= MAX_LISTINGS) {
-      return fail(503, "listing_limit_reached", "This demo has reached its listing limit. Try again tomorrow.");
-    }
-    for (;;) {
-      const [inserted] = await tx
-        .insert(listings)
-        .values({
-          number: randomInt(100_000, 1_000_000),
-          categoryId: input.categoryId,
-          versionId: version.id,
-          sellerId,
-          title: common.title,
-          description: common.description,
-          pricePaise: common.priceRupees * 100,
-          originalPricePaise: common.originalPriceRupees === undefined ? null : common.originalPriceRupees * 100,
-          condition: common.condition,
-          buyerNote: common.buyerNote,
-          locality: common.locality,
-          city: common.city,
-          pinCode: common.pinCode,
-          attributes: result.values,
-          clientKeyHash,
-        })
-        .onConflictDoNothing()
-        .returning({ number: listings.number });
-      if (inserted) return { ok: true, number: inserted.number } as const;
-      // The conflict was either the client key (a concurrent retry) or the random number.
-      const raced = await findByKey(tx, clientKeyHash, sellerId);
-      if (raced) return raced;
-    }
-  });
 }

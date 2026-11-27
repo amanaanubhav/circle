@@ -65,11 +65,11 @@ async function createSeller(name: string) {
   return Number(rows[0].id);
 }
 
-async function publish(version: number) {
+async function publish(version: number, schemaFields: object[] = fields) {
   const { rows } = await pool.query<{ id: string }>(
     `insert into category_versions (category_id, version, checksum, schema)
      values ($1, $2, repeat('a', 64), $3) returning id`,
-    [categoryId, version, { fields }],
+    [categoryId, version, { fields: schemaFields }],
   );
   return Number(rows[0].id);
 }
@@ -163,6 +163,26 @@ describe("creating a listing", () => {
     });
     expect(parseCreateListing({ ...input(), sellerId: 1 })).toMatchObject({ status: 400 });
     expect(parseCreateListing({ ...input(), clientKey: "short" })).toMatchObject({ status: 400 });
+  });
+
+  it("counts lengths in characters as Postgres does and refuses NUL characters", () => {
+    const withCommon = (common: object) => ({ ...input(), common: { ...input().common, ...common } });
+    expect(parseCreateListing(withCommon({ title: "\u{1F4F1}\u{1F4F1}\u{1F4F1}" }))).toMatchObject({
+      status: 422,
+      error: { fields: { "common.title": expect.any(String) } },
+    });
+    expect(parseCreateListing(withCommon({ title: "\u{1F4F1}".repeat(80) }))).toMatchObject({ ok: true });
+    expect(parseCreateListing(withCommon({ locality: "Indira\u0000nagar" }))).toMatchObject({ status: 422 });
+    expect(parseCreateListing({ ...input(), attributes: { brand: "apple\u0000" } })).toMatchObject({ status: 400 });
+  });
+
+  it("answers 422 when the details pass JSON.stringify but not the size check in Postgres", async () => {
+    const notes = { key: "notes", label: "Notes", type: "textarea", kind: "string", group: "Condition", requirement: "optional", highlight: false };
+    versionId = await publish(2, [...fields, notes]);
+    const compact = JSON.stringify({ ...answers, notes: "" }).length;
+    const attributes = { ...answers, notes: "x".repeat(16_384 - compact) };
+    const result = await createListing(input({ versionId, attributes }), sellerId);
+    expect(result).toMatchObject({ status: 422, error: { code: "validation_failed", fields: { attributes: expect.any(String) } } });
   });
 });
 
