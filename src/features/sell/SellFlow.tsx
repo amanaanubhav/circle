@@ -58,5 +58,15 @@ function SellSession({ schema, resume }: { schema: SellSchema; resume: boolean }
     );
   }
 
-  return session && <Flow key={session.schema.versionId} schema={session.schema} initial={session.draft} changed={session.changed} />;
+  return (
+    session && (
+      <Flow
+        key={session.schema.versionId}
+        schema={session.schema}
+        initial={session.draft}
+        changed={session.changed}
+        onSchemaChanged={(next, draft) => setSession(reopen(draft, next))}
+      />
+    )
+  );
 }

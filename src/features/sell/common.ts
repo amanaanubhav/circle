@@ -12,7 +12,7 @@ export type Common = {
 };
 
 export type CommonKey = keyof Common;
-export type CommonErrors = Partial<Record<string, string>>;
+export type CommonErrors = Record<string, string>;
 
 export const emptyCommon: Common = {
   condition: "",
@@ -60,7 +60,10 @@ export function checkCommon(common: Common): CommonErrors {
     errors.description = "Description must be 2,000 characters or fewer";
   }
   if (!common.priceRupees.trim()) errors.priceRupees = "Enter the price";
-  else errors.priceRupees = checkRupees("Price", common.priceRupees);
+  else {
+    const problem = checkRupees("Price", common.priceRupees);
+    if (problem) errors.priceRupees = problem;
+  }
   if (common.originalPriceRupees.trim()) {
     const original = rupees(common.originalPriceRupees);
     const price = rupees(common.priceRupees);
@@ -74,7 +77,7 @@ export function checkCommon(common: Common): CommonErrors {
   else if (locality < 2 || locality > 60) errors.locality = "Locality must be between 2 and 60 characters";
   if (!common.pinCode.trim()) errors.pinCode = "Enter the PIN code";
   else if (!/^[1-9][0-9]{5}$/.test(common.pinCode.trim())) errors.pinCode = "PIN code must be 6 digits, like 560038";
-  return Object.fromEntries(Object.entries(errors).filter(([, message]) => message));
+  return errors;
 }
 
 export function commonPayload(common: Common) {

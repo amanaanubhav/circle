@@ -82,7 +82,7 @@ export function readDraft(slug: string, now: number): Draft | null {
 
 export function writeDraft(slug: string, draft: Draft) {
   try {
-    localStorage.setItem(storageKey(slug), JSON.stringify(draft));
+    localStorage.setItem(storageKey(slug), JSON.stringify({ ...draft, savedAt: Date.now() }));
   } catch {}
 }
 
