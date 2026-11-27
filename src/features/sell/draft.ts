@@ -14,6 +14,9 @@ export type Draft = {
   savedAt: number;
 };
 
+// zod probes for eval with new Function, which the CSP reports as a violation even though zod catches it
+z.config({ jitless: true });
+
 export const MAX_DRAFT_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
 const text = z.string().max(5000);
