@@ -154,7 +154,7 @@ describe("category field assignments", () => {
     await run((tx) => setCategoryFields(tx, { categoryId: category.id, expectedRevision: 0, rows: [row(colour.id)] }));
     await expect(
       run((tx) => setCategoryFields(tx, { categoryId: category.id, expectedRevision: 0, rows: [] })),
-    ).rejects.toThrow("changed by someone else");
+    ).rejects.toThrow("Changed by someone else");
   });
 
   it("refuses a rule that points at a later field", async () => {
@@ -261,7 +261,7 @@ describe("publish review, publish and history", () => {
     await change(category.id, 2, { fieldId: colour.id, requirement: "required" }, shade.id);
     await expect(
       run((tx) => publish(tx, { categoryId: category.id, expectedChecksum: stale.checksum, note: "Stale" })),
-    ).rejects.toThrow("changed after you reviewed it");
+    ).rejects.toThrow("changed since you reviewed it");
   });
 
   it("refuses a blocked change", async () => {

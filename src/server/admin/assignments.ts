@@ -39,7 +39,7 @@ export const setCategoryFieldsInput = z.strictObject({
 export async function setCategoryFields(tx: Tx, input: z.output<typeof setCategoryFieldsInput>) {
   const category = await lockCategory(tx, input.categoryId);
   if (category.revision !== input.expectedRevision) {
-    throw new AdminError("This category was changed by someone else. Reload it to see their changes.");
+    throw new AdminError("Changed by someone else. Reload to see their changes.");
   }
   const ids = input.rows.map((row) => row.fieldId);
   if (new Set(ids).size !== ids.length) throw new AdminError("A field can appear only once in a category");

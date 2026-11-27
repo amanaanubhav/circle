@@ -69,7 +69,7 @@ export async function publish(tx: Tx, input: z.output<typeof publishInput>) {
   const category = await lockCategory(tx, input.categoryId);
   const { schema, checksum, diagnostics, changes, live } = await review(tx, category.id);
   if (checksum !== input.expectedChecksum) {
-    throw new AdminError("The draft changed after you reviewed it. Review it again before publishing.");
+    throw new AdminError("The draft changed since you reviewed it. Review it again.");
   }
   if (live?.checksum === checksum) throw new AdminError(`Nothing has changed since version ${live.version}`);
   const blocked = changes.find((change) => change.class === "blocked");
