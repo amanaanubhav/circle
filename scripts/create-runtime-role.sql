@@ -1,5 +1,6 @@
--- docker compose exec -T db psql -U circle -d circle -v password=... < scripts/create-runtime-role.sql
+-- RUNTIME_DB_PASSWORD=... psql -U circle -d circle -f scripts/create-runtime-role.sql
 \set ON_ERROR_STOP on
+\getenv password RUNTIME_DB_PASSWORD
 set app.runtime_password = :'password';
 
 do $$

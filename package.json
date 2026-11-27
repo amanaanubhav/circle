@@ -6,15 +6,17 @@
     "dev": "next dev -H 127.0.0.1",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src",
+    "lint": "eslint src seed tests",
     "typecheck": "next typegen && tsc --noEmit",
     "db:up": "docker compose up -d --wait db",
+    "db:role": "docker compose exec -T -e RUNTIME_DB_PASSWORD db psql -U circle -d circle < scripts/create-runtime-role.sql",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --tsconfig seed/tsconfig.json --env-file-if-exists=.env seed/run.ts",
     "db:reset": "pnpm db:migrate && pnpm db:seed",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test",
     "check": "pnpm typecheck && pnpm lint && pnpm test"
   },
   "dependencies": {

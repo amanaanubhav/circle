@@ -35,7 +35,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: cp .env.example .env
-      - run: psql postgres://circle:circle@localhost:5432/circle -v password=runtime-test-password -f scripts/create-runtime-role.sql
+      - run: psql postgres://circle:circle@localhost:5432/circle -f scripts/create-runtime-role.sql
+        env:
+          RUNTIME_DB_PASSWORD: runtime-test-password
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
