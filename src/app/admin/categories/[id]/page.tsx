@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CategoryEditor } from "@/features/admin/CategoryEditor";
 import { statusText } from "@/features/admin/status-text";
-import { fillRates, listCategoriesForAdmin } from "@/server/admin/categories";
+import { listCategoriesForAdmin } from "@/server/admin/categories";
 import { loadDraft } from "@/server/admin/draft";
 import { listFields } from "@/server/admin/fields";
+import { fillRate } from "@/server/admin/versions";
 import { requireAdmin } from "@/server/auth/current-user";
 import { db } from "@/server/db";
 
@@ -15,15 +16,18 @@ export default async function CategoryPage({ params }: PageProps<"/admin/categor
   const { id } = await params;
   if (!/^\d{1,9}$/.test(id)) notFound();
   const categoryId = Number(id);
-  const [categories, library, draft, rates] = await Promise.all([
+  const [categories, library, draft, filled] = await Promise.all([
     listCategoriesForAdmin(),
     listFields(),
     loadDraft(db, categoryId),
-    fillRates(categoryId),
+    fillRate(categoryId),
   ]);
   const category = categories.find((c) => c.id === categoryId);
   if (!category) notFound();
   const ids = new Map(library.map((field) => [field.key, field.id]));
+  const rates = Object.fromEntries(
+    filled.total === 0 ? [] : filled.fields.map((f) => [f.key, Math.round((f.filled / filled.total) * 100)]),
+  );
 
   return (
     <CategoryEditor
