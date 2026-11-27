@@ -98,6 +98,17 @@ describe("accounts", () => {
     expect(await validateSessionToken(token)).toBeNull();
   });
 
+  it("does not extend a session when it is used", async () => {
+    await signUpSeller();
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    const { token } = await createSession(user.id, "seller");
+    const expiresAt = new Date(Date.now() + 60_000);
+    await db.update(sessions).set({ expiresAt }).where(eq(sessions.id, hashToken(token)));
+    expect((await validateSessionToken(token))?.email).toBe(email);
+    const [row] = await db.select().from(sessions).where(eq(sessions.id, hashToken(token)));
+    expect(row.expiresAt).toEqual(expiresAt);
+  });
+
   it("deletes the session row and clears the cookie on sign-out", async () => {
     await signUpSeller();
     const token = request.cookies.get("__Host-session") ?? "";

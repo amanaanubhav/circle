@@ -9,8 +9,8 @@ export type SessionUser = { id: number; email: string; displayName: string; role
 
 export const SESSION_COOKIE = "__Host-session";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-export const SESSION_LIFETIME_MS: Record<Role, number> = { seller: 30 * DAY_MS, admin: DAY_MS / 2 };
+const HOUR_MS = 60 * 60 * 1000;
+const SESSION_LIFETIME_MS: Record<Role, number> = { seller: 30 * 24 * HOUR_MS, admin: 12 * HOUR_MS };
 
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
@@ -27,22 +27,12 @@ export async function createSession(userId: number, role: Role): Promise<{ token
 
 export async function validateSessionToken(token: string): Promise<SessionUser | null> {
   if (!TOKEN.test(token)) return null;
-  const id = hashToken(token);
-  const [row] = await db
-    .select({
-      user: { id: users.id, email: users.email, displayName: users.displayName, role: users.role },
-      expiresAt: sessions.expiresAt,
-    })
+  const [user] = await db
+    .select({ id: users.id, email: users.email, displayName: users.displayName, role: users.role })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
-    .where(and(eq(sessions.id, id), gt(sessions.expiresAt, new Date())));
-  if (!row) return null;
-
-  const lifetime = SESSION_LIFETIME_MS[row.user.role];
-  if (row.user.role === "seller" && row.expiresAt.getTime() - Date.now() < lifetime / 2) {
-    await db.update(sessions).set({ expiresAt: new Date(Date.now() + lifetime) }).where(eq(sessions.id, id));
-  }
-  return row.user;
+    .where(and(eq(sessions.id, hashToken(token)), gt(sessions.expiresAt, new Date())));
+  return user ?? null;
 }
 
 export async function invalidateSession(token: string): Promise<void> {

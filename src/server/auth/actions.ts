@@ -8,7 +8,7 @@ import { db } from "@/server/db";
 import { safeNextPath } from "./current-user";
 import { hashPassword, verifyPassword } from "./password";
 import { users } from "./schema";
-import { createSession, invalidateSession, SESSION_COOKIE, SESSION_LIFETIME_MS, type Role } from "./session";
+import { createSession, invalidateSession, SESSION_COOKIE, type Role } from "./session";
 import { clearAttempts, clientIp, EMAIL_RULE, IP_RULE, refundAttempt, SIGN_UP_RULE, takeAttempt } from "./throttle";
 
 export type AuthState = { error: string; email: string; displayName?: string } | null;
@@ -39,8 +39,6 @@ const cookieOptions = {
   secure: true,
   sameSite: "lax",
   path: "/",
-  // The database row decides when a session ends; the cookie only has to outlive it.
-  maxAge: SESSION_LIFETIME_MS.seller / 1000,
 } as const;
 
 function field(formData: FormData, name: string): string {
@@ -52,8 +50,8 @@ async function startSession(userId: number, role: Role) {
   const jar = await cookies();
   const previous = jar.get(SESSION_COOKIE)?.value;
   if (previous) await invalidateSession(previous);
-  const { token } = await createSession(userId, role);
-  jar.set(SESSION_COOKIE, token, cookieOptions);
+  const { token, expiresAt } = await createSession(userId, role);
+  jar.set(SESSION_COOKIE, token, { ...cookieOptions, expires: expiresAt });
 }
 
 export async function signIn(_state: AuthState, formData: FormData): Promise<AuthState> {
