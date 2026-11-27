@@ -9,7 +9,7 @@ function nonceOf(csp: string | undefined): string | undefined {
   return /'nonce-([^']+)'/.exec(csp ?? "")?.[1];
 }
 
-test("HTML, API and not found responses carry the security headers and a nonce CSP", async ({ request }) => {
+test("HTML, API and not found responses carry the security headers", async ({ request }) => {
   const routes = [
     { path: "/", status: 200 },
     { path: "/api/v1/categories", status: 200 },
@@ -26,7 +26,11 @@ test("HTML, API and not found responses carry the security headers and a nonce C
     expect(headers["permissions-policy"], path).toContain("camera=()");
     expect(headers["strict-transport-security"], path).toContain("max-age=");
     expect(headers["x-powered-by"], path).toBeUndefined();
-    expect(nonceOf(headers["content-security-policy"]), path).toBeTruthy();
+    if (path.startsWith("/api/")) {
+      expect(headers["content-security-policy"], path).toBe("default-src 'none'; frame-ancestors 'none'");
+    } else {
+      expect(nonceOf(headers["content-security-policy"]), path).toBeTruthy();
+    }
   }
 });
 

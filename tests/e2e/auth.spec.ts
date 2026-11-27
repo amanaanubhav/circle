@@ -21,15 +21,14 @@ test("a wrong password shows a message that does not say which part was wrong", 
   await expect(page).toHaveURL(/\/sign-in/);
 });
 
-test("after five failures the account locks without saying so", async ({ page }) => {
+test("after five failures sign-in is refused with a message that names no account", async ({ page }) => {
   await page.goto("/sign-in");
   for (let attempt = 1; attempt <= 5; attempt++) {
     await tryPassword(page, fathima.email, `wrong-password-${attempt}`);
   }
   await tryPassword(page, fathima.email, sellerPassword);
 
-  await expect(page.getByText(incorrect).first()).toBeVisible();
-  await expect(page.getByText(/too many|try again|locked/i)).toHaveCount(0);
+  await expect(page.getByText("Too many attempts. Try again later.").first()).toBeVisible();
   await expect(page).toHaveURL(/\/sign-in/);
 });
 

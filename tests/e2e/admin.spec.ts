@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await signIn(page, adminAccount.email, adminAccount.password);
 });
 
-test("the seeded laptops draft shows every class of change and cannot be published", async ({ page }) => {
+test("the seeded laptops draft shows safe changes and changes for new listings only", async ({ page }) => {
   const withoutBattery = listings.filter(
     (listing) => listing.category === "laptops" && !("battery_health" in listing.attributes),
   ).length;
@@ -18,8 +18,14 @@ test("the seeded laptops draft shows every class of change and cannot be publish
   await expect(page.getByRole("heading", { name: "Safe" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Applies to new listings only" })).toBeVisible();
   await expect(page.getByText(`${withoutBattery} live listings have no value`)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Blocked" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Publish version/ })).toBeDisabled();
+});
+
+test("retiring a field that another field's rule depends on is refused with a message", async ({ page }) => {
+  await page.goto("/admin/fields");
+  await page.getByRole("link", { name: "Under warranty", exact: true }).click();
+  await page.getByRole("button", { name: "Retire field" }).click();
+  await expect(page.getByText(/depends on Under warranty\. Edit the rule first\./)).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/fields\/\d+$/);
 });
 
 test("version history shows how many listings each version holds", async ({ page }) => {
