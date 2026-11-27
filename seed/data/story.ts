@@ -46,10 +46,5 @@ export const story: StoryStep[] = [
   { action: "list", listings: [904631, 915287, 926718] },
   { action: "draft", category: "tablets" },
   { action: "relabel", field: "screen_size", label: "Display size" },
-  {
-    action: "draft",
-    category: "laptops",
-    omit: ["under_warranty"],
-    change: { battery_health: { requirement: "required" } },
-  },
+  { action: "draft", category: "laptops", change: { battery_health: { requirement: "required" } } },
 ];

@@ -11,6 +11,7 @@
     "db:up": "docker compose up -d --wait",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx --tsconfig seed/tsconfig.json --env-file-if-exists=.env seed/run.ts",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "check": "pnpm typecheck && pnpm lint && pnpm test"
