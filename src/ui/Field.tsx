@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Requirement } from "@/engine/types";
 
-type Control = { id: string; "aria-describedby"?: string; "aria-invalid"?: boolean };
+export type ControlProps = { id: string; "aria-describedby"?: string; "aria-invalid"?: boolean };
 
 type Props = {
   id: string;
@@ -10,7 +10,7 @@ type Props = {
   help?: string;
   error?: string;
   group?: boolean;
-  children: (control: Control) => ReactNode;
+  children: (control: ControlProps) => ReactNode;
 };
 
 export function Field({ id, label, requirement, help, error, group = false, children }: Props) {

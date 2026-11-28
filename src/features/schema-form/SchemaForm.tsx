@@ -4,7 +4,7 @@ import { toInput, visibleFields, type CompiledField, type CompiledSchema, type O
 import { CheckboxGroup } from "@/ui/CheckboxGroup";
 import { DateInput } from "@/ui/DateInput";
 import { DimensionsInput } from "@/ui/DimensionsInput";
-import { Field } from "@/ui/Field";
+import { Field, type ControlProps } from "@/ui/Field";
 import { RadioGroup } from "@/ui/RadioGroup";
 import { Select } from "@/ui/Select";
 import { Textarea } from "@/ui/Textarea";
@@ -18,8 +18,6 @@ type Props = {
   onChange: (key: string, raw: RawInput) => void;
   onBlur: (key: string) => void;
 };
-
-type ControlProps = { id: string; "aria-describedby"?: string; "aria-invalid"?: boolean };
 
 const yesNo: Option[] = [
   { value: "true", label: "Yes" },
