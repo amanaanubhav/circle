@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { fieldTypes } from "@/engine";
 import { retireField, retireOption, updateField } from "@/server/admin/actions";
+import type { ActionResult } from "@/server/admin/admin-action";
 import type { listFields } from "@/server/admin/fields";
 import { Button } from "@/ui/Button";
 import { ErrorSummary } from "@/ui/ErrorSummary";
@@ -15,7 +16,7 @@ import { plural } from "./plural";
 import { SettingInputs } from "./SettingInputs";
 import { typeLabels } from "./type-labels";
 
-type LibraryField = Awaited<ReturnType<typeof listFields>>[number];
+type ListedField = Awaited<ReturnType<typeof listFields>>[number];
 
 type ConfirmProps = { question: string; action: string; pending: boolean; onConfirm: () => void; onCancel: () => void };
 
@@ -43,7 +44,7 @@ function Confirm({ question, action, pending, onConfirm, onCancel }: ConfirmProp
   );
 }
 
-export function EditFieldForm({ field }: { field: LibraryField }) {
+export function EditFieldForm({ field }: { field: ListedField }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const options = field.config.options ?? [];
@@ -51,7 +52,7 @@ export function EditFieldForm({ field }: { field: LibraryField }) {
   const [settings, setSettings] = useState<SettingsText>(() => settingsText(field.config));
   const [labels, setLabels] = useState(() => Object.fromEntries(options.map((o) => [o.value, o.label])));
   const [added, setAdded] = useState("");
-  const [errors, setErrors] = useState<Partial<Record<SettingKey, string>>>({});
+  const [settingErrors, setSettingErrors] = useState<Partial<Record<SettingKey, string>>>({});
   const [labelError, setLabelError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [failure, setFailure] = useState("");
@@ -60,10 +61,10 @@ export function EditFieldForm({ field }: { field: LibraryField }) {
   const supported: string[] = fieldTypes[field.type].config;
   const summary = [
     ...(labelError ? [{ id: "field-label", message: labelError }] : []),
-    ...Object.entries(errors).map(([id, message]) => ({ id: `setting-${id}`, message })),
+    ...Object.entries(settingErrors).map(([id, message]) => ({ id: `setting-${id}`, message })),
   ];
 
-  function run(action: () => Promise<{ ok: true } | { ok: false; message: string }>, then: () => void) {
+  function run(action: () => Promise<ActionResult<unknown>>, then: () => void) {
     setFailure("");
     startTransition(async () => {
       const result = await action();
@@ -77,7 +78,7 @@ export function EditFieldForm({ field }: { field: LibraryField }) {
     const parsed = toConfig(field.type, settings, true);
     const missing = label.trim() ? "" : "Enter the label";
     setLabelError(missing);
-    setErrors(parsed.errors);
+    setSettingErrors(parsed.errors);
     setAttempt((n) => n + 1);
     if (missing || Object.keys(parsed.errors).length > 0) return;
     run(
@@ -115,7 +116,7 @@ export function EditFieldForm({ field }: { field: LibraryField }) {
           type={field.type}
           editing
           value={settings}
-          errors={errors}
+          errors={settingErrors}
           onChange={(name, value) => setSettings((current) => ({ ...current, [name]: value }))}
         />
         {supported.includes("options") && (

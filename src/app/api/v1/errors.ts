@@ -4,4 +4,4 @@ export function apiError(status: number, code: string, message: string): Respons
   return Response.json(fail(status, code, message).error, { status });
 }
 
-export const notFound = () => apiError(404, "not_found", "We could not find that.");
+export const notFoundResponse = () => apiError(404, "not_found", "We could not find that.");

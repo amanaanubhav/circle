@@ -17,7 +17,7 @@ type Props = {
   errors: { attributes: Record<string, string>; common: CommonErrors };
   card: ComponentProps<typeof ListingCard> | null;
   publishing: boolean;
-  onChange: (step: 1 | 2) => void;
+  onEdit: (step: 1 | 2) => void;
 };
 
 const NOT_ADDED = "Not added";
@@ -27,12 +27,12 @@ function money(text: string): string {
   return value === undefined ? text.trim() || NOT_ADDED : formatInr(value * 100);
 }
 
-function Group({ title, rows, onChange }: { title: string; rows: Row[]; onChange: () => void }) {
+function Group({ title, rows, onEdit }: { title: string; rows: Row[]; onEdit: () => void }) {
   return (
     <section className="border-t border-rule pt-4">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="text-lead">{title}</h2>
-        <Button type="button" variant="quiet" onClick={onChange}>
+        <Button type="button" variant="quiet" onClick={onEdit}>
           Change<span className="sr-only"> {title}</span>
         </Button>
       </div>
@@ -56,7 +56,7 @@ function Group({ title, rows, onChange }: { title: string; rows: Row[]; onChange
   );
 }
 
-export function CheckStep({ fields, visible, values, common, errors, card, publishing, onChange }: Props) {
+export function CheckStep({ fields, visible, values, common, errors, card, publishing, onEdit }: Props) {
   const shown = fields.filter((field) => visible.has(field.key));
   const groups = Map.groupBy(shown, (field) => field.group);
   const commonRow = (id: keyof Common, label: string, answer: string): Row => ({
@@ -72,7 +72,7 @@ export function CheckStep({ fields, visible, values, common, errors, card, publi
         <Group
           key={group}
           title={group}
-          onChange={() => onChange(1)}
+          onEdit={() => onEdit(1)}
           rows={items.map((field) => ({
             id: `f-${field.key}`,
             label: field.label,
@@ -83,7 +83,7 @@ export function CheckStep({ fields, visible, values, common, errors, card, publi
       ))}
       <Group
         title="Condition and notes"
-        onChange={() => onChange(1)}
+        onEdit={() => onEdit(1)}
         rows={[
           commonRow("condition", "Overall condition", conditions.find((grade) => grade.value === common.condition)?.label ?? ""),
           commonRow("buyerNote", "Anything a buyer should know?", common.buyerNote.trim()),
@@ -91,7 +91,7 @@ export function CheckStep({ fields, visible, values, common, errors, card, publi
       />
       <Group
         title="Price and pickup"
-        onChange={() => onChange(2)}
+        onEdit={() => onEdit(2)}
         rows={[
           commonRow("title", "Title", common.title.trim()),
           commonRow("description", "Description", common.description.trim()),

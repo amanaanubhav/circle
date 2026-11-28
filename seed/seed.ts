@@ -22,7 +22,7 @@ import { story } from "./data/story";
 
 type Account = { email: string; displayName: string; passwordHash: string; role: "admin" | "seller" };
 
-const DAY = 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const password = z.string().min(10).max(128);
 
@@ -130,7 +130,7 @@ async function seed(tx: Tx, people: Account[]) {
         if (!listing) throw new Error(`The story lists ${number}, which is not in the listing data`);
         const version = await liveVersion(tx, categoryId(listing.category));
         if (!version) throw new Error(`Listing ${number} comes before its category is published`);
-        const listedAt = new Date(Date.now() - listing.listedDaysAgo * DAY);
+        const listedAt = new Date(Date.now() - listing.listedDaysAgo * DAY_MS);
         const result = validate(version.schema, listing.attributes, todayInIndia(listedAt));
         if (!result.ok) throw new Error(`Listing ${number} is not valid: ${JSON.stringify(result.errors)}`);
         await tx.insert(listingRows).values({

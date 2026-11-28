@@ -41,7 +41,7 @@ const cookieOptions = {
   path: "/",
 } as const;
 
-function field(formData: FormData, name: string): string {
+function formText(formData: FormData, name: string): string {
   const value = formData.get(name);
   return typeof value === "string" ? value : "";
 }
@@ -55,8 +55,8 @@ async function startSession(userId: number, role: Role) {
 }
 
 export async function signIn(_state: AuthState, formData: FormData): Promise<AuthState> {
-  const parsed = signInSchema.safeParse({ email: field(formData, "email"), password: field(formData, "password") });
-  if (!parsed.success) return { error: INCORRECT, email: field(formData, "email") };
+  const parsed = signInSchema.safeParse({ email: formText(formData, "email"), password: formText(formData, "password") });
+  if (!parsed.success) return { error: INCORRECT, email: formText(formData, "email") };
   const { email, password } = parsed.data;
 
   const ip = await clientIp();
@@ -76,12 +76,12 @@ export async function signIn(_state: AuthState, formData: FormData): Promise<Aut
 
   await clearAttempts(emailKey);
   await startSession(user.id, user.role);
-  redirect(safeNextPath(field(formData, "next")));
+  redirect(safeNextPath(formText(formData, "next")));
 }
 
 export async function signUp(_state: AuthState, formData: FormData): Promise<AuthState> {
-  const input = { email: field(formData, "email"), displayName: field(formData, "displayName") };
-  const parsed = signUpSchema.safeParse({ ...input, password: field(formData, "password") });
+  const input = { email: formText(formData, "email"), displayName: formText(formData, "displayName") };
+  const parsed = signUpSchema.safeParse({ ...input, password: formText(formData, "password") });
   if (!parsed.success) return { error: parsed.error.issues[0].message, ...input };
 
   if (!(await takeAttempt(`sign-up:${await clientIp()}`, SIGN_UP_RULE))) return { error: TOO_MANY, ...input };
@@ -95,7 +95,7 @@ export async function signUp(_state: AuthState, formData: FormData): Promise<Aut
   if (!user) return { error: "An account with this email already exists", ...input };
 
   await startSession(user.id, user.role);
-  redirect(safeNextPath(field(formData, "next")));
+  redirect(safeNextPath(formText(formData, "next")));
 }
 
 export async function signOut(): Promise<void> {

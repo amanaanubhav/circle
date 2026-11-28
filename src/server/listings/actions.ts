@@ -7,11 +7,11 @@ import { requireUser } from "@/server/auth/current-user";
 import { db } from "@/server/db";
 import { listings } from "@/server/db/schema";
 
-type ActionResult = { ok: true } | { ok: false; message: string };
+type StatusResult = { ok: true } | { ok: false; message: string };
 
 const listingNumber = z.int().min(100_000).max(999_999);
 
-async function setStatus(number: unknown, status: "sold" | "removed", from: SQL): Promise<ActionResult> {
+async function setStatus(number: unknown, status: "sold" | "removed", from: SQL): Promise<StatusResult> {
   const user = await requireUser("/account/listings");
   const parsed = listingNumber.safeParse(number);
   if (!parsed.success) return { ok: false, message: "We could not find that listing." };
@@ -25,10 +25,10 @@ async function setStatus(number: unknown, status: "sold" | "removed", from: SQL)
   return { ok: true };
 }
 
-export async function markSold(number: unknown): Promise<ActionResult> {
+export async function markSold(number: unknown): Promise<StatusResult> {
   return setStatus(number, "sold", eq(listings.status, "active"));
 }
 
-export async function removeListing(number: unknown): Promise<ActionResult> {
+export async function removeListing(number: unknown): Promise<StatusResult> {
   return setStatus(number, "removed", ne(listings.status, "removed"));
 }

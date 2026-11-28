@@ -2,9 +2,11 @@ import type { Value } from "../../src/engine/types";
 import type { ConditionGrade } from "../../src/features/listing/conditions";
 import { todayInIndia } from "../../src/lib/today";
 
+const DAY_MS = 86_400_000;
+
 // warranty_expiry only accepts future dates, so they move with the day the seed runs.
 function daysFromNow(days: number): string {
-  return todayInIndia(new Date(Date.now() + days * 86_400_000));
+  return todayInIndia(new Date(Date.now() + days * DAY_MS));
 }
 
 export type SeedListing = {

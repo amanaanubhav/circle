@@ -220,7 +220,7 @@ export function Flow({ schema, initial, changed, onSchemaChanged }: Props) {
               }}
               card={card}
               publishing={publishing}
-              onChange={go}
+              onEdit={go}
             />
           )}
           {step < 3 && (
