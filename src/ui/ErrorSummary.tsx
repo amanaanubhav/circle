@@ -9,6 +9,10 @@ export function ErrorSummary({ errors }: Props) {
 
   useEffect(() => {
     ref.current?.focus();
+    document.title = `Error: ${document.title}`;
+    return () => {
+      document.title = document.title.replace(/^Error: /, "");
+    };
   }, []);
 
   return (

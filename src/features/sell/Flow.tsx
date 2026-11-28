@@ -51,6 +51,7 @@ export function Flow({ schema, initial, changed, onSchemaChanged }: Props) {
     if (published === null) writeDraft(category.slug, draft);
   }, [category.slug, draft, published]);
 
+  // This runs after the summary's own effect and sets the whole title, so it adds the Error: prefix itself.
   useEffect(() => {
     const title = published === null ? `${stepTitles[step]}: ${category.name}` : "Listing published";
     document.title = summary.problems.length > 0 ? `Error: ${title}` : title;
