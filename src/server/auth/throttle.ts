@@ -12,6 +12,8 @@ const MINUTE_MS = 60 * 1000;
 export const EMAIL_RULE: Rule = { limit: 5, lockMs: 15 * MINUTE_MS };
 export const IP_RULE: Rule = { limit: 30, lockMs: 60 * MINUTE_MS };
 export const SIGN_UP_RULE: Rule = { limit: 10, lockMs: 60 * MINUTE_MS };
+// Accounts are free, so the per-seller cap alone would let one address fill the total listing cap.
+export const LISTING_RULE: Rule = { limit: 20, lockMs: 24 * 60 * MINUTE_MS };
 
 const ip = z.union([z.ipv4(), z.ipv6()]);
 

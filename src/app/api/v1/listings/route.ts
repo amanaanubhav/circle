@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { apiError, notFound } from "@/app/api/v1/errors";
 import { getCurrentUser } from "@/server/auth/current-user";
+import { clientIp, LISTING_RULE, takeAttempt } from "@/server/auth/throttle";
 import { activeCategories, SLUG } from "@/server/catalog";
 import { CURSOR, listActiveListings } from "@/server/listings";
 import { createListing, parseCreateListing } from "@/server/listings/create";
@@ -44,6 +45,9 @@ export async function POST(request: NextRequest) {
   }
   const user = await getCurrentUser();
   if (!user) return apiError(401, "unauthorized", "Sign in to publish a listing.");
+  if (!(await takeAttempt(`listing:${await clientIp()}`, LISTING_RULE))) {
+    return apiError(429, "rate_limited", "Too many listings have come from this network today. Try again tomorrow.");
+  }
 
   const text = await readBody(request);
   if (text === null) return apiError(413, "too_large", "The request is too large.");

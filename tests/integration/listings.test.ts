@@ -11,6 +11,8 @@ const session = vi.hoisted(() => ({ user: null as { id: number } | null }));
 
 vi.mock("next/cache", () => ({ refresh: () => {} }));
 
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": "198.18.0.1" }) }));
+
 vi.mock("@/server/auth/current-user", () => ({
   getCurrentUser: async () => session.user,
   requireUser: async () => {
@@ -257,6 +259,14 @@ describe("the create endpoint", () => {
   it("answers 401 when signed out", async () => {
     session.user = null;
     expect((await post(JSON.stringify(input()))).status).toBe(401);
+  });
+
+  it("refuses new listings from an address that has made twenty today", async () => {
+    await pool.query("insert into auth_throttle (key, failures) values ('listing:198.18.0.1', 19)");
+    expect((await post(JSON.stringify(input()))).status).toBe(201);
+    const refused = await post(JSON.stringify(input()));
+    expect(refused.status).toBe(429);
+    expect(await refused.json()).toMatchObject({ code: "rate_limited" });
   });
 });
 
