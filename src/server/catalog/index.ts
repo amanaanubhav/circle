@@ -1,7 +1,7 @@
 import "server-only";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq } from "drizzle-orm";
 import { db } from "@/server/db";
-import { categories, categoryVersions } from "@/server/db/schema";
+import { categories, categoryVersions, listingImages, listings } from "@/server/db/schema";
 
 export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -11,6 +11,31 @@ export async function activeCategories() {
     .from(categories)
     .where(eq(categories.status, "active"))
     .orderBy(asc(categories.position), asc(categories.id));
+}
+
+// Each active category with its live listing count and the first photo of its newest listing that has one.
+export async function categoryTiles() {
+  const rows = await db
+    .select({
+      id: categories.id,
+      slug: categories.slug,
+      name: categories.name,
+      group: categories.groupLabel,
+      listings: count(listings.id),
+    })
+    .from(categories)
+    .leftJoin(listings, and(eq(listings.categoryId, categories.id), eq(listings.status, "active")))
+    .where(eq(categories.status, "active"))
+    .groupBy(categories.id)
+    .orderBy(asc(categories.position), asc(categories.id));
+  const covers = await db
+    .selectDistinctOn([listings.categoryId], { categoryId: listings.categoryId, url: listingImages.thumbUrl })
+    .from(listingImages)
+    .innerJoin(listings, eq(listings.id, listingImages.listingId))
+    .where(eq(listings.status, "active"))
+    .orderBy(listings.categoryId, desc(listings.id), asc(listingImages.position));
+  const coverOf = new Map(covers.map((cover) => [cover.categoryId, cover.url]));
+  return rows.map(({ id, ...tile }) => ({ ...tile, coverUrl: coverOf.get(id) ?? null }));
 }
 
 export async function latestVersion(categoryId: number, executor: Pick<typeof db, "select"> = db) {

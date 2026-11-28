@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { asc, count, eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 import { users } from "@/server/auth/schema";
+import { categoryTiles } from "@/server/catalog";
 import { db } from "@/server/db";
 import { categories, categoryVersions, listingImages, listings as listingRows } from "@/server/db/schema";
 import { listings } from "../../seed/data/listings";
@@ -67,6 +68,12 @@ describe("nightly reset", () => {
       expect(existsSync(`public${image.url}`), image.url).toBe(true);
       expect(existsSync(`public${image.thumbUrl}`), image.thumbUrl).toBe(true);
     }
+
+    const tiles = await categoryTiles();
+    const perCategory: Record<string, number> = {};
+    for (const listing of listings) perCategory[listing.category] = (perCategory[listing.category] ?? 0) + 1;
+    expect(Object.fromEntries(tiles.map((tile) => [tile.slug, tile.listings]))).toEqual(perCategory);
+    expect(tiles.find((tile) => tile.slug === "mobile-phones")?.coverUrl).toMatch(/^\/seed\/\d{6}-1-thumb\.webp$/);
 
     const versions = await db
       .select({ slug: categories.slug, count: count(categoryVersions.id) })
