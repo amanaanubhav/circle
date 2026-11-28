@@ -1,14 +1,13 @@
 import "server-only";
 import { and, asc, count, eq, getTableColumns, sql } from "drizzle-orm";
 import { z } from "zod";
-import { fieldTypes, kindOf, type FieldConfig, type FieldType, type Option } from "@/engine";
+import { fieldTypes, keyFrom, kindOf, type FieldConfig, type FieldType, type Option } from "@/engine";
 import { requireAdmin } from "@/server/auth/current-user";
 import { db } from "@/server/db";
 import { categories, categoryFields, fields, listings } from "@/server/db/schema";
 import { AdminError, type Tx } from "./action";
 
 const MAX_OPTIONS = 50;
-const RESERVED_KEYS = new Set(["constructor", "prototype"]);
 
 const id = z.int().positive();
 const label = z.string().trim().min(1).max(80);
@@ -83,16 +82,6 @@ function addOptions(options: Option[], labels: string[]): Option[] {
   return next;
 }
 
-async function uniqueKey(tx: Tx, fromLabel: string): Promise<string> {
-  let base = fromLabel.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-  if (!/^[a-z]/.test(base)) base = `field_${base}`.replace(/_$/, "");
-  base = base.slice(0, 36).replace(/_$/, "");
-  const taken = new Set((await tx.select({ key: fields.key }).from(fields)).map((row) => row.key));
-  let key = base;
-  for (let n = 2; taken.has(key) || RESERVED_KEYS.has(key); n++) key = `${base}_${n}`;
-  return key;
-}
-
 async function lockField(tx: Tx, fieldId: number) {
   const [field] = await tx.select().from(fields).where(eq(fields.id, fieldId)).for("update");
   if (!field) throw new AdminError("That field no longer exists");
@@ -113,7 +102,8 @@ export async function createField(tx: Tx, input: z.output<typeof createFieldInpu
   if (takesOptions(input.type)) config.options = options;
   else if (options.length > 0) throw new AdminError(`A ${input.type} field has no options`);
   checkConfig(input.type, config, options);
-  const key = await uniqueKey(tx, input.label);
+  const taken = new Set((await tx.select({ key: fields.key }).from(fields)).map((row) => row.key));
+  const key = keyFrom(input.label, taken);
   const [row] = await tx
     .insert(fields)
     .values({ key, label: input.label, type: input.type, kind: kindOf(input.type), config })
