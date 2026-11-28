@@ -72,6 +72,11 @@ export function SiteFooter({ categories, role, signOut }: Props) {
                 Photo credits
               </Link>
             </li>
+            <li>
+              <Link href="/privacy" className={link}>
+                Privacy
+              </Link>
+            </li>
           </Column>
           {/* /admin is a 404 for anyone but an admin, so sellers get no column and visitors a way to sign in. */}
           {role === "admin" ? (
