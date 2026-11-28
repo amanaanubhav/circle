@@ -3,7 +3,7 @@ import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { fieldTypes, type Operator } from "@/engine";
 import { categories, categoryFields, fields } from "@/server/db/schema";
-import { AdminError, type Tx } from "./action";
+import { AdminError, type Tx } from "./admin-action";
 import { lockCategory } from "./categories";
 import { fieldValue } from "./fields";
 

@@ -5,8 +5,8 @@ const made = vi.hoisted(() => new Set<unknown>());
 
 vi.mock("@/server/db", () => ({ db: {} }));
 vi.mock("@/server/auth/current-user", () => ({ requireAdmin: vi.fn() }));
-vi.mock("./action", async (importOriginal) => {
-  const original = await importOriginal<typeof import("./action")>();
+vi.mock("./admin-action", async (importOriginal) => {
+  const original = await importOriginal<typeof import("./admin-action")>();
   return {
     ...original,
     adminAction: (...args: Parameters<typeof original.adminAction>) => {

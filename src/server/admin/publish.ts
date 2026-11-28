@@ -5,7 +5,7 @@ import { compile, diff, isAffected, type Change, type CompiledSchema } from "@/e
 import { requireAdmin } from "@/server/auth/current-user";
 import { db } from "@/server/db";
 import { categories, categoryVersions, listings } from "@/server/db/schema";
-import { AdminError, type Tx } from "./action";
+import { AdminError, type Tx } from "./admin-action";
 import { lockCategory } from "./categories";
 import { checksum, loadDraft } from "./draft";
 

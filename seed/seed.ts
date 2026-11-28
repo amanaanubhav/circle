@@ -4,7 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { compile, validate } from "@/engine";
 import { todayInIndia } from "@/lib/today";
-import type { Tx } from "@/server/admin/action";
+import type { Tx } from "@/server/admin/admin-action";
 import { setCategoryFields, setCategoryFieldsInput } from "@/server/admin/assignments";
 import { createCategory, createCategoryInput } from "@/server/admin/categories";
 import { checksum, loadDraft } from "@/server/admin/draft";

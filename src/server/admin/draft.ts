@@ -4,7 +4,7 @@ import { asc, eq } from "drizzle-orm";
 import { canonicalJson, type CompiledSchema, type DraftField } from "@/engine";
 import type { db } from "@/server/db";
 import { categoryFields, fields } from "@/server/db/schema";
-import type { Tx } from "./action";
+import type { Tx } from "./admin-action";
 
 const draftColumns = {
   categoryId: categoryFields.categoryId,

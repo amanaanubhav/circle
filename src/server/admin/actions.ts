@@ -1,6 +1,6 @@
 "use server";
 
-import { adminAction } from "./action";
+import { adminAction } from "./admin-action";
 import { setCategoryFields as setCategoryFieldsService, setCategoryFieldsInput } from "./assignments";
 import { createCategory as createCategoryService, createCategoryInput } from "./categories";
 import {

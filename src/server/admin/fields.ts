@@ -5,7 +5,7 @@ import { fieldTypes, keyFrom, kindOf, type FieldConfig, type FieldType, type Opt
 import { requireAdmin } from "@/server/auth/current-user";
 import { db } from "@/server/db";
 import { categories, categoryFields, fields, listings } from "@/server/db/schema";
-import { AdminError, type Tx } from "./action";
+import { AdminError, type Tx } from "./admin-action";
 
 const MAX_OPTIONS = 50;
 

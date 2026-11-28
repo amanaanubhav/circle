@@ -1,7 +1,7 @@
 import { desc, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Condition, Requirement, Value } from "@/engine";
-import { AdminError, type Tx } from "@/server/admin/action";
+import { AdminError, type Tx } from "@/server/admin/admin-action";
 import { setCategoryFields } from "@/server/admin/assignments";
 import { createCategory, findCategory, listCategoriesForAdmin } from "@/server/admin/categories";
 import { createField, listFields, retireField, retireOption, updateField } from "@/server/admin/fields";

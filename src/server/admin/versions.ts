@@ -5,7 +5,7 @@ import { diff } from "@/engine";
 import { requireAdmin } from "@/server/auth/current-user";
 import { db } from "@/server/db";
 import { categoryVersions, listings } from "@/server/db/schema";
-import { AdminError, type Tx } from "./action";
+import { AdminError, type Tx } from "./admin-action";
 import { lockCategory } from "./categories";
 import { loadDraft } from "./draft";
 import { countAffected, insertVersion, liveVersion } from "./publish";

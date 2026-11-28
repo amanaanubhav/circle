@@ -6,7 +6,7 @@ import { compile } from "@/engine";
 import { requireAdmin } from "@/server/auth/current-user";
 import { db } from "@/server/db";
 import { categories, categoryFields, categoryVersions, listings } from "@/server/db/schema";
-import { AdminError, type Tx } from "./action";
+import { AdminError, type Tx } from "./admin-action";
 import { checksum, loadAllDrafts, loadDraft } from "./draft";
 
 const MAX_CATEGORIES = 50;
