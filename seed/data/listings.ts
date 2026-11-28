@@ -58,6 +58,7 @@ export const listings: SeedListing[] = [
       accessories: ["cable", "case"],
     },
     listedDaysAgo: 21,
+    photos: 2,
   },
   {
     number: 527614,
