@@ -1,11 +1,10 @@
+import { indiaDate } from "@/lib/today";
 import type { CountedChange } from "@/server/admin/publish";
 import type { versionHistory } from "@/server/admin/versions";
 import { plural } from "./plural";
 import { RestoreButton } from "./RestoreButton";
 
 type Props = { versions: Awaited<ReturnType<typeof versionHistory>> };
-
-const dates = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 function changeCounts(report: unknown): string {
   // The column holds the CountedChange list written at publish time.
@@ -26,7 +25,7 @@ export function VersionList({ versions }: Props) {
               {index === 0 && <span className="font-normal text-passed"> (live)</span>}
             </h2>
             <p className="text-small text-muted">
-              Published {dates.format(version.publishedAt)}. {changeCounts(version.changeReport)}.
+              Published {indiaDate.format(version.publishedAt)}. {changeCounts(version.changeReport)}.
             </p>
             {version.note && <p>{version.note}</p>}
             <p className="text-small">

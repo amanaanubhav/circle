@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { formatInr } from "@/engine";
 import { ListingActions } from "@/features/account/ListingActions";
+import { indiaDate } from "@/lib/today";
 import { yourListings } from "@/server/listings";
 
 export const metadata: Metadata = { title: "Your listings" };
-
-const listedOn = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 export default async function YourListingsPage() {
   const listings = await yourListings();
@@ -40,7 +39,7 @@ export default async function YourListingsPage() {
                   )}
                   <p className="text-lead tabular-nums">{formatInr(listing.pricePaise)}</p>
                   <p className="text-meta text-muted">
-                    No. {listing.number}. Listed {listedOn.format(listing.createdAt)}.
+                    No. {listing.number}. Listed {indiaDate.format(listing.createdAt)}.
                   </p>
                   <p className={`mt-1 text-small font-medium ${active ? "text-passed" : "text-muted"}`}>{active ? "Live" : "Sold"}</p>
                 </div>
