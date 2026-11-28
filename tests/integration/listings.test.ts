@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { POST } from "@/app/api/v1/listings/route";
+import { GET, POST } from "@/app/api/v1/listings/route";
 import { getListing, listActiveListings, yourListings } from "@/server/listings";
 import { markSold, removeListing } from "@/server/listings/actions";
 import { createListing, parseCreateListing, type CreateListingInput } from "@/server/listings/create";
@@ -257,6 +257,12 @@ describe("reading listings", () => {
     const second = await listActiveListings({ category: "phones", cursor: first.nextCursor ?? "" });
     expect(second.items.map((item) => item.number)).toEqual([100006, 100005, 100004, 100003, 100002, 100001]);
     expect(second.nextCursor).toBeNull();
+  });
+
+  it("answers 404 for a category that is not active", async () => {
+    const list = (category: string) => GET(new NextRequest(`http://circle.test/api/v1/listings?category=${category}`));
+    expect((await list("phones")).status).toBe(200);
+    expect((await list("cameras")).status).toBe(404);
   });
 
   it("shows only active listings", async () => {

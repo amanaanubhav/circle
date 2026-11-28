@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
-import { apiError } from "@/app/api/v1/errors";
+import { apiError, notFound } from "@/app/api/v1/errors";
 import { getCurrentUser } from "@/server/auth/current-user";
-import { SLUG } from "@/server/catalog";
+import { activeCategories, SLUG } from "@/server/catalog";
 import { CURSOR, listActiveListings } from "@/server/listings";
 import { createListing, parseCreateListing } from "@/server/listings/create";
 
@@ -13,6 +13,7 @@ export async function GET(request: NextRequest) {
   if ((category !== undefined && !SLUG.test(category)) || (cursor !== undefined && !CURSOR.test(cursor))) {
     return apiError(400, "invalid_request", "The category or cursor is not valid.");
   }
+  if (category !== undefined && !(await activeCategories()).some((c) => c.slug === category)) return notFound();
   return Response.json(await listActiveListings({ category, cursor }));
 }
 
