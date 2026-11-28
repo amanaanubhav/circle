@@ -17,7 +17,7 @@ function Mosaic({ photos }: { photos: string[] }) {
       {photos.map((url, index) => (
         <li
           key={url}
-          className={`relative overflow-hidden rounded bg-paper ${photos.length < 3 ? "row-span-2" : index === 0 ? "col-span-2 row-span-2" : ""}`}
+          className={`relative overflow-hidden rounded border border-rule bg-paper ${photos.length < 3 ? "row-span-2" : index === 0 ? "col-span-2 row-span-2" : ""}`}
         >
           <Image src={url} alt="" fill sizes="22rem" className="object-cover" />
         </li>
@@ -33,8 +33,8 @@ export function AuthLayout({ covers, children }: Props) {
 
   return (
     <main className="mx-auto w-full max-w-content px-4 py-8 md:px-8 lg:py-12">
-      <div className="lg:grid lg:grid-cols-2 lg:items-center lg:gap-16">
-        <div className="max-w-md">{children}</div>
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-16">
+        <div className="max-w-md lg:pt-8">{children}</div>
         <div className="rounded-tile bg-ledger p-8 max-lg:hidden">
           {photos.length > 0 ? <Mosaic photos={photos} /> : <LogoMark quiet className="size-16" />}
           <p className="mt-8 text-title">Pre-owned things from people in Bengaluru.</p>
