@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt } from "drizzle-orm";
+import { cookies } from "next/headers";
 import { db } from "@/server/db";
 import { sessions, users } from "./schema";
 
@@ -8,6 +9,13 @@ export type Role = (typeof users.$inferSelect)["role"];
 export type SessionUser = { id: number; email: string; displayName: string; role: Role };
 
 export const SESSION_COOKIE = "__Host-session";
+
+export const cookieOptions = {
+  httpOnly: true,
+  secure: true,
+  sameSite: "lax",
+  path: "/",
+} as const;
 
 const HOUR_MS = 60 * 60 * 1000;
 const SESSION_LIFETIME_MS: Record<Role, number> = { seller: 30 * 24 * HOUR_MS, admin: 12 * HOUR_MS };
@@ -37,4 +45,12 @@ export async function validateSessionToken(token: string): Promise<SessionUser |
 
 export async function invalidateSession(token: string): Promise<void> {
   await db.delete(sessions).where(eq(sessions.id, hashToken(token)));
+}
+
+export async function startSession(userId: number, role: Role): Promise<void> {
+  const jar = await cookies();
+  const previous = jar.get(SESSION_COOKIE)?.value;
+  if (previous) await invalidateSession(previous);
+  const { token, expiresAt } = await createSession(userId, role);
+  jar.set(SESSION_COOKIE, token, { ...cookieOptions, expires: expiresAt });
 }

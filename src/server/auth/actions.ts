@@ -8,7 +8,7 @@ import { db } from "@/server/db";
 import { safeNextPath } from "./current-user";
 import { hashPassword, verifyPassword } from "./password";
 import { users } from "./schema";
-import { createSession, invalidateSession, SESSION_COOKIE, type Role } from "./session";
+import { cookieOptions, invalidateSession, SESSION_COOKIE, startSession } from "./session";
 import { clearAttempts, clientIp, EMAIL_RULE, IP_RULE, SIGN_UP_RULE, takeAttempt } from "./throttle";
 
 export type AuthState = { error: string; email: string; displayName?: string } | null;
@@ -34,24 +34,9 @@ const signUpSchema = z
     path: ["password"],
   });
 
-const cookieOptions = {
-  httpOnly: true,
-  secure: true,
-  sameSite: "lax",
-  path: "/",
-} as const;
-
 function formText(formData: FormData, name: string): string {
   const value = formData.get(name);
   return typeof value === "string" ? value : "";
-}
-
-async function startSession(userId: number, role: Role) {
-  const jar = await cookies();
-  const previous = jar.get(SESSION_COOKIE)?.value;
-  if (previous) await invalidateSession(previous);
-  const { token, expiresAt } = await createSession(userId, role);
-  jar.set(SESSION_COOKIE, token, { ...cookieOptions, expires: expiresAt });
 }
 
 export async function signIn(_state: AuthState, formData: FormData): Promise<AuthState> {
