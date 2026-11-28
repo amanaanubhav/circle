@@ -107,7 +107,8 @@ export function RuleBuilder({ sources, value, onChange }: Props) {
         const source = sources.find((s) => s.key === rule.field);
         const operators: Operator[] = source ? fieldTypes[source.type].operators : [];
         return (
-          <div key={index} className="space-y-2 border-l-2 border-rule pl-3">
+          <fieldset key={index} className="space-y-2 border-l-2 border-rule pl-3">
+            <legend className="sr-only">Condition {index + 1}</legend>
             <Select aria-label="Field" value={source ? rule.field : ""} onChange={(key) => pick(index, key)} options={fieldOptions} />
             {source && (
               <>
@@ -129,9 +130,9 @@ export function RuleBuilder({ sources, value, onChange }: Props) {
               </>
             )}
             <Button type="button" variant="quiet" onClick={() => setRules(rules.filter((_, i) => i !== index))}>
-              Remove condition
+              Remove condition<span className="sr-only"> {index + 1}</span>
             </Button>
-          </div>
+          </fieldset>
         );
       })}
       <Button type="button" variant="secondary" onClick={add}>
