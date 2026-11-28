@@ -31,7 +31,7 @@ function CategoryCard({ tile }: { tile: Tile }) {
             src={tile.coverUrl}
             alt=""
             fill
-            sizes="11rem"
+            sizes="(min-width: 40rem) 11rem, 50vw"
             className="object-cover transition-transform duration-200 group-hover:scale-[1.02]"
           />
         ) : (
@@ -67,13 +67,14 @@ export default async function SellPage() {
         {tiles.length === 0 ? (
           <p>There are no categories to sell in yet.</p>
         ) : (
-          <div className="flex flex-wrap gap-x-4 gap-y-8 sm:gap-x-8">
+          // Groups and cards share one gap and cards one width, so columns line up across groups.
+          <div className="flex flex-wrap gap-x-4 gap-y-8">
             {[...groups].map(([group, items]) => (
               <section key={group} className="max-w-full">
-                {group && <h2 className="text-small font-semibold text-muted">{group}</h2>}
+                {group && <h2 className="text-small font-semibold text-muted [contain:inline-size]">{group}</h2>}
                 <ul className="mt-2 flex flex-wrap gap-4">
                   {items.map((tile) => (
-                    <li key={tile.slug} className="w-36 sm:w-44">
+                    <li key={tile.slug} className="w-[calc(50vw-1.5rem)] sm:w-44">
                       <CategoryCard tile={tile} />
                     </li>
                   ))}
