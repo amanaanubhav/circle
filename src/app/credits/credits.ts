@@ -1,3 +1,12 @@
+const BY_4 = "https://creativecommons.org/licenses/by/4.0/";
+const BY_SA_2 = "https://creativecommons.org/licenses/by-sa/2.0/";
+const BY_SA_3 = "https://creativecommons.org/licenses/by-sa/3.0/";
+const BY_SA_4 = "https://creativecommons.org/licenses/by-sa/4.0/";
+const CC0 = "https://creativecommons.org/publicdomain/zero/1.0/";
+const PDM = "https://creativecommons.org/publicdomain/mark/1.0/";
+const commons = (name: string) => `https://commons.wikimedia.org/wiki/File:${name}`;
+const curid = (id: number) => `https://commons.wikimedia.org/w/index.php?curid=${id}`;
+
 export const credits: {
   file: string;
   title: string;
@@ -5,4 +14,253 @@ export const credits: {
   license: string;
   licenseUrl: string;
   source: string;
-}[] = [];
+}[] = [
+  {
+    file: "/seed/304718-1.webp",
+    title: "A Corvara Sofa and Loveseat with a Mallacar Rectangular Cocktail Table, Ewing Township, New Jersey (14 13 13)",
+    author: "Famartin",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: commons(
+      "2022-08-26_14_13_13_A_Corvara_Sofa_and_Loveseat_with_a_Mallacar_Rectangular_Cocktail_Table_in_the_living_room_of_a_house_along_Aquetong_Lane_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+    ),
+  },
+  {
+    file: "/seed/304718-2.webp",
+    title: "A Corvara Sofa and Loveseat with a Mallacar Rectangular Cocktail Table, Ewing Township, New Jersey (14 11 00)",
+    author: "Famartin",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: commons(
+      "2022-08-26_14_11_00_A_Corvara_Sofa_and_Loveseat_with_a_Mallacar_Rectangular_Cocktail_Table_in_the_living_room_of_a_house_along_Aquetong_Lane_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+    ),
+  },
+  {
+    file: "/seed/315902-1.webp",
+    title: "Cozy interior with a sofa (Unsplash)",
+    author: "Breather",
+    license: "CC0 1.0",
+    licenseUrl: CC0,
+    source: commons("Cozy_interior_with_a_sofa_(Unsplash).jpg"),
+  },
+  {
+    file: "/seed/339810-1.webp",
+    title: "Slaapbank1",
+    author: "Maniago",
+    license: "Public domain",
+    licenseUrl: PDM,
+    source: commons("Slaapbank1.JPG"),
+  },
+  {
+    file: "/seed/339810-2.webp",
+    title: "Slaapbank2",
+    author: "Maniago",
+    license: "Public domain",
+    licenseUrl: PDM,
+    source: commons("Slaapbank2.JPG"),
+  },
+  {
+    file: "/seed/452307-1.webp",
+    title: "MacBook M1",
+    author: "Wilfredor",
+    license: "CC0 1.0",
+    licenseUrl: CC0,
+    source: commons("MacBook_M1.jpg"),
+  },
+  {
+    file: "/seed/475126-1.webp",
+    title: "Lenovo ThinkPad E14 G7 14 WUXGA",
+    author: "Rakoon",
+    license: "CC0 1.0",
+    licenseUrl: CC0,
+    source: curid(178753206),
+  },
+  {
+    file: "/seed/486540-1.webp",
+    title: "HP Victus laptop 2",
+    author: "OhanaUnited",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: commons("HP_Victus_laptop_2.jpg"),
+  },
+  {
+    file: "/seed/486540-2.webp",
+    title: "HP Victus laptop",
+    author: "OhanaUnited",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: commons("HP_Victus_laptop.jpg"),
+  },
+  {
+    file: "/seed/604152-1.webp",
+    title: "A king-size Caitbrook Gray Full Storage Bed, Ewing Township, New Jersey (13 08 39)",
+    author: "Famartin",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: commons(
+      "2022-08-20_13_08_39_A_king-size_Caitbrook_Gray_Full_Storage_Bed_in_the_master_bedroom_of_a_house_along_Aquetong_Lane_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+    ),
+  },
+  {
+    file: "/seed/604152-2.webp",
+    title: "King-size Caitbrook Gray Full Storage Bed, Ewing Township, New Jersey (12 28 06)",
+    author: "Famartin",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: commons(
+      "2022-08-19_12_28_06_King-size_Caitbrook_Gray_Full_Storage_Bed_with_a_Medium_to_Firm_Luxury_Cooling_Beautyrest_Black_mattress_in_the_master_bedroom_of_a_house_along_Aquetong_Lane_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+    ),
+  },
+  {
+    file: "/seed/615937-1.webp",
+    title: "Twin room in a German youth hostel with single beds and wardrobe B",
+    author: "Profpcde",
+    license: "CC0 1.0",
+    licenseUrl: CC0,
+    source: commons("Twin_room_in_a_German_youth_hostel_with_single_beds_and_wardrobe_B.jpg"),
+  },
+  {
+    file: "/seed/615937-2.webp",
+    title: "Twin room in a German youth hostel with single beds and wardrobe A",
+    author: "Profpcde",
+    license: "CC0 1.0",
+    licenseUrl: CC0,
+    source: commons("Twin_room_in_a_German_youth_hostel_with_single_beds_and_wardrobe_A.jpg"),
+  },
+  {
+    file: "/seed/702468-1.webp",
+    title: "Sihoo M57 mesh office chair 05",
+    author: "Waldyrious",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: curid(99427180),
+  },
+  {
+    file: "/seed/702468-2.webp",
+    title: "Sihoo M57 mesh office chair 10",
+    author: "Waldyrious",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: curid(99427191),
+  },
+  {
+    file: "/seed/713805-1.webp",
+    title: "Black swivel chair in Navi Mumbai, India",
+    author: "AmanAgrahari01",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: commons("Black_swivel_chair_in_Navi_Mumbai,_India.jpg"),
+  },
+  {
+    file: "/seed/713805-2.webp",
+    title: "Black swivel chair in Navi Mumbai, India (crop of the seat)",
+    author: "AmanAgrahari01",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: commons("Black_swivel_chair_in_Navi_Mumbai,_India.jpg"),
+  },
+  {
+    file: "/seed/725139-1.webp",
+    title: "Ikea MARKUS Swivel Chair (19548745588)",
+    author: "Mack Male from Edmonton, AB, Canada",
+    license: "CC BY-SA 2.0",
+    licenseUrl: BY_SA_2,
+    source: commons("Ikea_MARKUS_Swivel_Chair_(19548745588).jpg"),
+  },
+  {
+    file: "/seed/742186-1.webp",
+    title: "Redmi Note10 4G",
+    author: "Pakawut kenta",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: commons("Redmi_Note10_4G.jpg"),
+  },
+  {
+    file: "/seed/806274-1.webp",
+    title: "Front loader Washing machine",
+    author: "Gb.select",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: commons("Front_loader_Washing_machine.jpg"),
+  },
+  {
+    file: "/seed/806274-2.webp",
+    title: "Drum of a washing machine (Bosch Maxx WFO 2440)",
+    author: "Petar Milošević",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: curid(63459726),
+  },
+  {
+    file: "/seed/817593-1.webp",
+    title: "Washing machine Whirlpool (1)",
+    author: "Sevela.p",
+    license: "CC BY-SA 3.0",
+    licenseUrl: BY_SA_3,
+    source: curid(18894493),
+  },
+  {
+    file: "/seed/817593-2.webp",
+    title: "Washing machine Whirlpool (2)",
+    author: "Sevela.p",
+    license: "CC BY-SA 3.0",
+    licenseUrl: BY_SA_3,
+    source: curid(18894499),
+  },
+  {
+    file: "/seed/829046-1.webp",
+    title: "Twin tub washer",
+    author: "Basile Morin",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: curid(62254848),
+  },
+  {
+    file: "/seed/853420-1.webp",
+    title: "IPhone 7 - A1778 Rose Gold - Back",
+    author: "MacRepairDundee.co.uk",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: curid(52704552),
+  },
+  {
+    file: "/seed/853420-2.webp",
+    title: "IPhone 7 - A1778 Rose Gold - Front",
+    author: "MacRepairDundee.co.uk",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: curid(52704554),
+  },
+  {
+    file: "/seed/904631-1.webp",
+    title: "IPhone 12 - 3",
+    author: "KKPCW",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: commons("IPhone_12_-_3.jpg"),
+  },
+  {
+    file: "/seed/904631-2.webp",
+    title: "IPhone 12 - 2",
+    author: "KKPCW",
+    license: "CC BY-SA 4.0",
+    licenseUrl: BY_SA_4,
+    source: commons("IPhone_12_-_2.jpg"),
+  },
+  {
+    file: "/seed/926718-1.webp",
+    title: "Nothing-Tokyo-2024-04-18 016",
+    author: "RuinDig/Yuki Uchida",
+    license: "CC BY 4.0",
+    licenseUrl: BY_4,
+    source: commons("Nothing-Tokyo-2024-04-18_016.jpg"),
+  },
+  {
+    file: "/seed/926718-2.webp",
+    title: "Nothing-Tokyo-2024-04-18 174",
+    author: "RuinDig/Yuki Uchida",
+    license: "CC BY 4.0",
+    licenseUrl: BY_4,
+    source: curid(150241152),
+  },
+];
