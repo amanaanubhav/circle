@@ -15,7 +15,7 @@ test("the homepage has no serious accessibility violations", async ({ page }) =>
 });
 
 test("a product page has no serious accessibility violations", async ({ page }) => {
-  // OnePlus 11, 256 GB from the seed.
+  // OnePlus 13s, 256 GB from the seed.
   await page.goto("/l/630951");
   await expectNoSeriousViolations(page);
 });
