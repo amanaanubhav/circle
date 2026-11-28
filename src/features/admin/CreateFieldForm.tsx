@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
-import { fieldTypes, type FieldType } from "@/engine";
+import { fieldTypes, keyFrom, type FieldType } from "@/engine";
 import { createField } from "@/server/admin/actions";
 import { Button } from "@/ui/Button";
 import { ErrorSummary } from "@/ui/ErrorSummary";
@@ -10,7 +10,7 @@ import { Field } from "@/ui/Field";
 import { Select } from "@/ui/Select";
 import { Textarea } from "@/ui/Textarea";
 import { TextInput } from "@/ui/TextInput";
-import { keyFrom, toConfig, type SettingKey, type SettingsText } from "./field-settings";
+import { toConfig, type SettingKey, type SettingsText } from "./field-settings";
 import { SettingInputs } from "./SettingInputs";
 import { typeLabels } from "./type-labels";
 

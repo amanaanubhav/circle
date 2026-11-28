@@ -1,7 +1,5 @@
 import { fieldTypes, type FieldConfig, type FieldType } from "@/engine";
 
-export { keyFrom } from "@/engine";
-
 export type SettingKey =
   | "help"
   | "placeholder"
