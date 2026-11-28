@@ -4,6 +4,7 @@ import { and, DrizzleQueryError, eq, gt, sql } from "drizzle-orm";
 import { DatabaseError } from "pg";
 import { z } from "zod";
 import { validate } from "@/engine";
+import { MAX_RUPEES } from "@/lib/limits";
 import { todayInIndia } from "@/lib/today";
 import { hashToken } from "@/server/auth/session";
 import { latestVersion } from "@/server/catalog";
@@ -13,7 +14,6 @@ import { listings } from "@/server/db/schema";
 const MAX_LISTINGS = 2000;
 // Keeps one account from filling the total cap for everyone.
 const MAX_LISTINGS_PER_SELLER_PER_DAY = 20;
-const MAX_RUPEES = 10_000_000;
 
 const commonMessages: Record<string, string> = {
   title: "Enter a title of 5 to 80 characters",

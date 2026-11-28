@@ -3,6 +3,8 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import { db } from "@/server/db";
 import { categories, categoryVersions } from "@/server/db/schema";
 
+export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
 export async function activeCategories() {
   return db
     .select({ slug: categories.slug, name: categories.name, group: categories.groupLabel })

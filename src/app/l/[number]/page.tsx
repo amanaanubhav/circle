@@ -7,10 +7,10 @@ import { answeredFields } from "@/features/listing/details";
 import { ageText, savingText } from "@/features/listing/listing-text";
 import { ListingDetails } from "@/features/listing/ListingDetails";
 import { ListingPhotos } from "@/features/listing/ListingPhotos";
-import { getListing } from "@/server/listings";
+import { getListing, LISTING_NUMBER } from "@/server/listings";
 
 const activeListing = cache(async (param: string) => {
-  if (!/^[1-9][0-9]{5}$/.test(param)) notFound();
+  if (!LISTING_NUMBER.test(param)) notFound();
   const listing = await getListing(Number(param));
   if (!listing) notFound();
   return listing;

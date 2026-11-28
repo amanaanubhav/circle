@@ -6,7 +6,8 @@ import { db } from "@/server/db";
 import { categories, categoryVersions, listingImages, listings } from "@/server/db/schema";
 
 const PAGE_SIZE = 24;
-const CURSOR = /^[1-9][0-9]{0,14}$/;
+export const CURSOR = /^[1-9][0-9]{0,14}$/;
+export const LISTING_NUMBER = /^[1-9][0-9]{5}$/;
 
 function highlights(schema: CompiledSchema, attributes: Record<string, Value>): string[] {
   const visible = visibleFields(schema, attributes);
