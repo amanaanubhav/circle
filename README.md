@@ -67,6 +67,10 @@ server in `DATABASE_URL`.
 | Seller | arjun.shetty@example.org | `SEED_SELLER_PASSWORD` |
 | Seller | fathima.khan@example.org | `SEED_SELLER_PASSWORD` |
 
+The admin area is not linked from any public page. Sign in as the admin at `/sign-in`, then open `/admin`; the
+header shows an Admin link from then on. Anyone else gets a 404 there, and the area is kept out of search engines
+by `robots.txt`, a `noindex` header and the sitemap.
+
 ## Folder layout
 
 - `src/engine`: pure logic shared by server and browser for compiling, validating and diffing category schemas

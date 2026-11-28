@@ -23,7 +23,7 @@ export function SiteFooter({ categories, role, signOut }: Props) {
   return (
     <footer className="mt-auto border-t border-rule bg-ledger">
       <div className="mx-auto max-w-content px-4 pt-10 pb-6 md:px-8">
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3">
           <Column title="Categories">
             {categories.map((category) => (
               <li key={category.slug}>
@@ -78,29 +78,6 @@ export function SiteFooter({ categories, role, signOut }: Props) {
               </Link>
             </li>
           </Column>
-          {/* /admin is a 404 for anyone but an admin, so sellers get no column and visitors a way to sign in. */}
-          {role === "admin" ? (
-            <Column title="Admin">
-              <li>
-                <Link href="/admin" className={link}>
-                  Categories
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin/fields" className={link}>
-                  Field library
-                </Link>
-              </li>
-            </Column>
-          ) : role === null ? (
-            <Column title="Admin">
-              <li>
-                <Link href="/sign-in?next=/admin" className={link}>
-                  Admin sign in
-                </Link>
-              </li>
-            </Column>
-          ) : null}
         </nav>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-6">
           <Logo />
