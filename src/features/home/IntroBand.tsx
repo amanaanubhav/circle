@@ -17,8 +17,11 @@ function Mosaic({ photos }: { photos: Photo[] }) {
   return (
     <ul className={`grid aspect-[4/3] gap-2 ${photos.length === 2 ? "grid-cols-2" : "grid-cols-3"} grid-rows-2`}>
       {photos.map((photo, index) => (
-        <li key={photo.number} className={`relative overflow-hidden rounded-tile bg-paper ${layout[index]}`}>
-          <Link href={`/l/${photo.number}`} className="group block size-full">
+        <li key={photo.number} className={layout[index]}>
+          <Link
+            href={`/l/${photo.number}`}
+            className="group relative block size-full overflow-hidden rounded-tile bg-paper"
+          >
             <Image
               src={photo.url}
               alt={photo.title}

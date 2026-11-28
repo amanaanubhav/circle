@@ -14,7 +14,7 @@ export function CategoryLinks({ categories, current, label }: Props) {
               <Link
                 href={category.slug ? `/?category=${category.slug}` : "/"}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center border-b-2 text-small ${active ? "border-ruling font-semibold text-ink" : "border-transparent text-ruling hover:border-rule"}`}
+                className={`inline-flex min-h-11 items-center border-b-2 text-small focus-visible:outline-offset-[-2px] ${active ? "border-ruling font-semibold text-ink" : "border-transparent text-ruling hover:border-rule"}`}
               >
                 {category.name}
               </Link>
