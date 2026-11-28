@@ -73,13 +73,29 @@ export function SiteFooter({ categories, role, signOut }: Props) {
               </Link>
             </li>
           </Column>
-          <Column title="Admin">
-            <li>
-              <Link href="/admin" className={link}>
-                Admin
-              </Link>
-            </li>
-          </Column>
+          {/* /admin is a 404 for anyone but an admin, so sellers get no column and visitors a way to sign in. */}
+          {role === "admin" ? (
+            <Column title="Admin">
+              <li>
+                <Link href="/admin" className={link}>
+                  Categories
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/fields" className={link}>
+                  Field library
+                </Link>
+              </li>
+            </Column>
+          ) : role === null ? (
+            <Column title="Admin">
+              <li>
+                <Link href="/sign-in?next=/admin" className={link}>
+                  Admin sign in
+                </Link>
+              </li>
+            </Column>
+          ) : null}
         </nav>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-6">
           <Logo />
