@@ -40,14 +40,29 @@ function ValueInput({ source, rule, id, onChange }: {
 }) {
   if (rule.op === "answered") return null;
   if (source.type === "boolean") {
-    return <Select id={id} aria-label="Value" value={String(rule.value ?? "")} onChange={(v) => onChange(v === "" ? undefined : v === "true")} options={yesNo} />;
+    return (
+      <Select
+        id={id}
+        aria-label="Value"
+        value={String(rule.value ?? "")}
+        onChange={(v) => onChange(v === "" ? undefined : v === "true")}
+        options={yesNo}
+      />
+    );
   }
   if (rule.op === "is_any_of") {
     const chosen = Array.isArray(rule.value) ? rule.value : [];
     return <CheckboxGroup id={id} value={chosen} onChange={onChange} options={liveOptions(source)} />;
   }
   if (source.type === "date") {
-    return <DateInput id={id} aria-label="Date" value={typeof rule.value === "string" ? rule.value : ""} onChange={(v) => onChange(v || undefined)} />;
+    return (
+      <DateInput
+        id={id}
+        aria-label="Date"
+        value={typeof rule.value === "string" ? rule.value : ""}
+        onChange={(v) => onChange(v || undefined)}
+      />
+    );
   }
   if (source.type === "number") {
     const text = rule.value === undefined ? "" : String(rule.value);
@@ -61,7 +76,15 @@ function ValueInput({ source, rule, id, onChange }: {
       />
     );
   }
-  return <Select id={id} aria-label="Value" value={String(rule.value ?? "")} onChange={(v) => onChange(v || undefined)} options={liveOptions(source)} />;
+  return (
+    <Select
+      id={id}
+      aria-label="Value"
+      value={String(rule.value ?? "")}
+      onChange={(v) => onChange(v || undefined)}
+      options={liveOptions(source)}
+    />
+  );
 }
 
 export function RuleBuilder({ sources, value, onChange }: Props) {

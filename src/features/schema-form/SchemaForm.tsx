@@ -1,7 +1,6 @@
 "use client";
 
-import { toInput, visibleFields } from "@/engine";
-import type { CompiledField, CompiledSchema, Option, RawInput } from "@/engine";
+import { toInput, visibleFields, type CompiledField, type CompiledSchema, type Option, type RawInput } from "@/engine";
 import { CheckboxGroup } from "@/ui/CheckboxGroup";
 import { DateInput } from "@/ui/DateInput";
 import { DimensionsInput } from "@/ui/DimensionsInput";

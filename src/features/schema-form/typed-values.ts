@@ -1,5 +1,4 @@
-import { fromInput } from "@/engine";
-import type { CompiledSchema, RawInput, Value } from "@/engine";
+import { fromInput, type CompiledSchema, type RawInput, type Value } from "@/engine";
 
 export function typedValues(schema: CompiledSchema, raw: Record<string, RawInput>): Record<string, Value> {
   const values: Record<string, Value> = {};

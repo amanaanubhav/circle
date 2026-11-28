@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { toInput } from "@/engine";
-import type { CompiledField, RawInput } from "@/engine";
+import { toInput, type CompiledField, type RawInput } from "@/engine";
 import { emptyCommon, type Common } from "./common";
 
 export type Step = 1 | 2 | 3;

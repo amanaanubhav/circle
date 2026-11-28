@@ -1,5 +1,4 @@
-import { visibleFields } from "@/engine";
-import type { CompiledField, CompiledSchema, Value } from "@/engine";
+import { visibleFields, type CompiledField, type CompiledSchema, type Value } from "@/engine";
 
 export function answeredFields(schema: CompiledSchema, values: Record<string, Value>): CompiledField[] {
   const visible = visibleFields(schema, values);

@@ -6,17 +6,9 @@ const choiceOperators: Operator[] = ["is", "is_not", "is_any_of", "answered"];
 const rangeOperators: Operator[] = ["at_least", "at_most", "answered"];
 
 export const fieldTypes = {
-  text: {
-    kind: "string",
-    operators: ["answered"],
-    config: ["help", "placeholder", "minLength", "maxLength", "default"],
-  },
+  text: { kind: "string", operators: ["answered"], config: ["help", "placeholder", "minLength", "maxLength", "default"] },
   textarea: { kind: "string", operators: ["answered"], config: ["help", "placeholder", "minLength", "maxLength"] },
-  number: {
-    kind: "number",
-    operators: rangeOperators,
-    config: ["help", "placeholder", "unit", "integer", "min", "max", "default"],
-  },
+  number: { kind: "number", operators: rangeOperators, config: ["help", "placeholder", "unit", "integer", "min", "max", "default"] },
   select: { kind: "choice", operators: choiceOperators, config: ["help", "options", "default"] },
   radio: { kind: "choice", operators: choiceOperators, config: ["help", "options", "default"] },
   multiselect: { kind: "choices", operators: ["includes", "answered"], config: ["help", "options", "minItems", "maxItems"] },

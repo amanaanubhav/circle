@@ -1,5 +1,4 @@
-import { visibleFields } from "@/engine";
-import type { CompiledSchema, Value } from "@/engine";
+import { visibleFields, type CompiledSchema, type Value } from "@/engine";
 
 export function completeness(schema: CompiledSchema, values: Record<string, Value>) {
   const visible = visibleFields(schema, values);

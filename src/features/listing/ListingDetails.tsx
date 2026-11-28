@@ -1,5 +1,4 @@
-import { formatValue } from "@/engine";
-import type { CompiledField, Value } from "@/engine";
+import { formatValue, type CompiledField, type Value } from "@/engine";
 
 type Props = { fields: CompiledField[]; values: Record<string, Value> };
 

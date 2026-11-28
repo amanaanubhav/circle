@@ -1,6 +1,5 @@
 import type { ComponentProps } from "react";
-import { formatValue } from "@/engine";
-import type { CompiledField, Value } from "@/engine";
+import { formatValue, type CompiledField, type Value } from "@/engine";
 import { conditions } from "@/features/listing/conditions";
 import type { ListingCard } from "@/features/listing/ListingCard";
 import { rupees } from "@/lib/check-common";
