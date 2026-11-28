@@ -4,7 +4,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as callback } from "@/app/auth/[provider]/callback/route";
 import { GET as start } from "@/app/auth/[provider]/route";
 import { displayName, FLOW_COOKIES, oauthUser, type Profile } from "@/server/auth/oauth";
-import { oauthAccounts, users } from "@/server/auth/schema";
+import { oauthAccounts, sessions, users } from "@/server/auth/schema";
 import { db } from "@/server/db";
 import { pool, resetTables } from "./db";
 
@@ -53,6 +53,15 @@ describe("oauth accounts", () => {
   it("joins an existing seller when Google has verified the address", async () => {
     const id = await existing("seller@example.test");
     expect(await oauthUser(google({ email: "seller@example.test" }))).toEqual({ user: { id, role: "seller" } });
+  });
+
+  it("locks out whoever signed up with the address before its owner arrived through Google", async () => {
+    const id = await existing("seller@example.test");
+    await db.insert(sessions).values({ id: "a".repeat(64), userId: id, expiresAt: new Date(Date.now() + 60 * 60 * 1000) });
+    await oauthUser(google({ email: "seller@example.test" }));
+    const [row] = await db.select({ passwordHash: users.passwordHash }).from(users).where(eq(users.id, id));
+    expect(row.passwordHash).toBeNull();
+    expect(await db.select().from(sessions).where(eq(sessions.userId, id))).toEqual([]);
   });
 
   it("does not join an existing account by an address nobody vouched for", async () => {

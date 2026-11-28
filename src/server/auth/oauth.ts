@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/server/db";
 import { env } from "@/server/env";
-import { oauthAccounts, users } from "./schema";
+import { oauthAccounts, sessions, users } from "./schema";
 import { cookieOptions, type Role } from "./session";
 
 export type Provider = (typeof oauthAccounts.$inferSelect)["provider"];
@@ -132,6 +132,9 @@ export async function oauthUser(profile: Profile): Promise<OAuthOutcome> {
     if (user) {
       // Joining by email hands the account to whoever holds that address at the provider.
       if (!profile.emailVerified || user.role === "admin") return { error: "use-password" };
+      // Sign-up never proved the address, so a password or session someone else set up first must not survive.
+      await tx.update(users).set({ passwordHash: null }).where(eq(users.id, user.id));
+      await tx.delete(sessions).where(eq(sessions.userId, user.id));
     } else {
       [user] = await tx
         .insert(users)
