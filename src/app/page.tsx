@@ -53,6 +53,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     <main className="mx-auto w-full max-w-content px-4 py-6 md:px-8">
       <h1 className="sr-only">{current ? current.name : "Things for sale in Bengaluru"}</h1>
       <CategoryLinks categories={categories} current={slug} />
+      <h2 className="sr-only">Listings</h2>
       {page.items.length === 0 ? (
         <p className="mt-10">
           {current ? `Nothing listed in ${current.name} yet.` : "Nothing listed yet."}{" "}
