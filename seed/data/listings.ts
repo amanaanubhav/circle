@@ -146,6 +146,7 @@ export const listings: SeedListing[] = [
       accessories: ["case"],
     },
     listedDaysAgo: 19,
+    photos: 1,
   },
   {
     number: 853420,
@@ -174,6 +175,7 @@ export const listings: SeedListing[] = [
       original_bill: false,
     },
     listedDaysAgo: 18,
+    photos: 2,
   },
   {
     number: 961375,
@@ -231,6 +233,7 @@ export const listings: SeedListing[] = [
       damage_details: "Small tea stain on the middle cushion. The cover does not come off, so it never fully came out.",
     },
     listedDaysAgo: 16,
+    photos: 2,
   },
   {
     number: 315902,
@@ -254,6 +257,7 @@ export const listings: SeedListing[] = [
       damage: false,
     },
     listedDaysAgo: 15,
+    photos: 1,
   },
   {
     number: 327465,
@@ -303,6 +307,7 @@ export const listings: SeedListing[] = [
       damage: false,
     },
     listedDaysAgo: 14,
+    photos: 2,
   },
   {
     number: 452307,
@@ -333,6 +338,7 @@ export const listings: SeedListing[] = [
       accessories: ["charger"],
     },
     listedDaysAgo: 13,
+    photos: 1,
   },
   {
     number: 463891,
@@ -389,6 +395,7 @@ export const listings: SeedListing[] = [
       accessories: ["charger", "case"],
     },
     listedDaysAgo: 11,
+    photos: 1,
   },
   {
     number: 486540,
@@ -421,6 +428,7 @@ export const listings: SeedListing[] = [
       accessories: ["charger"],
     },
     listedDaysAgo: 10,
+    photos: 2,
   },
   {
     number: 517283,
@@ -498,6 +506,7 @@ export const listings: SeedListing[] = [
       damage: false,
     },
     listedDaysAgo: 8,
+    photos: 2,
   },
   {
     number: 615937,
@@ -522,6 +531,7 @@ export const listings: SeedListing[] = [
       damage_details: "Laminate chipped at two corners of the headboard, and one leg has a scratch.",
     },
     listedDaysAgo: 8,
+    photos: 2,
   },
   {
     number: 702468,
@@ -546,6 +556,7 @@ export const listings: SeedListing[] = [
       damage: false,
     },
     listedDaysAgo: 7,
+    photos: 2,
   },
   {
     number: 713805,
@@ -569,6 +580,7 @@ export const listings: SeedListing[] = [
       damage_details: "Faded patch on the seat fabric and a crack in one armrest cover.",
     },
     listedDaysAgo: 6,
+    photos: 2,
   },
   {
     number: 725139,
@@ -593,6 +605,7 @@ export const listings: SeedListing[] = [
       damage: false,
     },
     listedDaysAgo: 5,
+    photos: 1,
   },
   {
     number: 806274,
@@ -620,6 +633,7 @@ export const listings: SeedListing[] = [
       original_bill: true,
     },
     listedDaysAgo: 5,
+    photos: 2,
   },
   {
     number: 817593,
@@ -645,6 +659,7 @@ export const listings: SeedListing[] = [
       original_bill: false,
     },
     listedDaysAgo: 4,
+    photos: 2,
   },
   {
     number: 829046,
@@ -668,6 +683,7 @@ export const listings: SeedListing[] = [
       under_warranty: false,
     },
     listedDaysAgo: 3,
+    photos: 1,
   },
   {
     number: 904631,
@@ -698,6 +714,7 @@ export const listings: SeedListing[] = [
       original_bill: true,
     },
     listedDaysAgo: 3,
+    photos: 2,
   },
   {
     number: 915287,
@@ -757,5 +774,6 @@ export const listings: SeedListing[] = [
       accessories: ["cable", "case", "screen-guard"],
     },
     listedDaysAgo: 1,
+    photos: 2,
   },
 ];
