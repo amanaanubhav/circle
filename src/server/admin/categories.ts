@@ -2,6 +2,7 @@ import "server-only";
 import { asc, count, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { compile } from "@/engine";
+import { requireAdmin } from "@/server/auth/current-user";
 import { db } from "@/server/db";
 import { categories, categoryFields, categoryVersions, listings } from "@/server/db/schema";
 import { AdminError, type Tx } from "./action";
@@ -74,6 +75,7 @@ export async function moveCategory(tx: Tx, input: z.output<typeof moveCategoryIn
 }
 
 export async function listCategoriesForAdmin() {
+  await requireAdmin();
   const [rows, drafts, live, listed] = await Promise.all([
     db.select().from(categories).orderBy(asc(categories.position), asc(categories.id)),
     loadAllDrafts(db),

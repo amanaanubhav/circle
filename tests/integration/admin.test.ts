@@ -1,5 +1,5 @@
 import { desc, sql } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Condition, Requirement, Value } from "@/engine";
 import { AdminError, type Tx } from "@/server/admin/action";
 import { setCategoryFields } from "@/server/admin/assignments";
@@ -10,6 +10,14 @@ import { fillRate, restoreVersion, versionHistory } from "@/server/admin/version
 import { users } from "@/server/auth/schema";
 import { db } from "@/server/db";
 import { categoryVersions, listings } from "@/server/db/schema";
+
+const session = vi.hoisted(() => ({ admin: true }));
+
+vi.mock("@/server/auth/current-user", () => ({
+  requireAdmin: async () => {
+    if (!session.admin) throw new Error("not an admin");
+  },
+}));
 
 function run<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
   return db.transaction(fn);
@@ -22,6 +30,7 @@ async function field(label: string, type: "select" | "boolean" | "number" | "tex
 }
 
 beforeEach(async () => {
+  session.admin = true;
   await db.execute(
     sql`truncate audit_log, listing_images, listings, category_versions, category_fields, fields, categories, users restart identity cascade`,
   );
@@ -347,5 +356,14 @@ describe("publish review, publish and history", () => {
     expect([v3.checksum, v3.schema, v3.note]).toEqual([v1.checksum, v1.schema, "Restored version 1"]);
     expect((await reviewPublish(category.id)).changes.length).toBeGreaterThan(0);
     await expect(run((tx) => restoreVersion(tx, { id: versionId }))).rejects.toThrow("already has this schema");
+  });
+});
+
+describe("admin reads", () => {
+  it("refuse anyone who is not an admin", async () => {
+    session.admin = false;
+    for (const read of [listCategoriesForAdmin, listFields, () => reviewPublish(1), () => versionHistory(1), () => fillRate(1)]) {
+      await expect(read()).rejects.toThrow("not an admin");
+    }
   });
 });

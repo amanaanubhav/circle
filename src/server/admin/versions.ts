@@ -2,6 +2,7 @@ import "server-only";
 import { and, count, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { diff } from "@/engine";
+import { requireAdmin } from "@/server/auth/current-user";
 import { db } from "@/server/db";
 import { categoryVersions, listings } from "@/server/db/schema";
 import { AdminError, type Tx } from "./action";
@@ -12,6 +13,7 @@ import { countAffected, insertVersion, liveVersion } from "./publish";
 export const restoreVersionInput = z.strictObject({ id: z.int().positive() });
 
 export async function versionHistory(categoryId: number) {
+  await requireAdmin();
   const [versions, listed] = await Promise.all([
     db
       .select({
@@ -48,6 +50,7 @@ export async function restoreVersion(tx: Tx, input: z.output<typeof restoreVersi
 }
 
 export async function fillRate(categoryId: number) {
+  await requireAdmin();
   const [draft, rows] = await Promise.all([
     loadDraft(db, categoryId),
     db

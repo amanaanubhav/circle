@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, count, eq, getTableColumns, sql } from "drizzle-orm";
 import { z } from "zod";
 import { fieldTypes, kindOf, type FieldConfig, type FieldType, type Option } from "@/engine";
+import { requireAdmin } from "@/server/auth/current-user";
 import { db } from "@/server/db";
 import { categories, categoryFields, fields, listings } from "@/server/db/schema";
 import { AdminError, type Tx } from "./action";
@@ -162,6 +163,7 @@ export async function retireOption(tx: Tx, input: z.output<typeof retireOptionIn
 }
 
 export async function listFields() {
+  await requireAdmin();
   const [rows, uses] = await Promise.all([
     db
       .select({ ...getTableColumns(fields), listingCount: count(listings.id) })

@@ -2,6 +2,7 @@ import "server-only";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { compile, diff, isAffected, type Change, type CompiledSchema } from "@/engine";
+import { requireAdmin } from "@/server/auth/current-user";
 import { db } from "@/server/db";
 import { categories, categoryVersions, listings } from "@/server/db/schema";
 import { AdminError, type Tx } from "./action";
@@ -61,6 +62,7 @@ async function review(executor: Tx | typeof db, categoryId: number) {
 }
 
 export async function reviewPublish(categoryId: number) {
+  await requireAdmin();
   const { live, ...result } = await review(db, categoryId);
   return { ...result, liveVersion: live?.version ?? null, unchanged: live?.checksum === result.checksum };
 }
