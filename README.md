@@ -67,8 +67,11 @@ server in `DATABASE_URL`.
 
 ## Folder layout
 
-- `src/engine`: pure logic shared by server and browser: compiling, validating and diffing category schemas
+- `src/engine`: pure logic shared by server and browser for compiling, validating and diffing category schemas
 - `src/server`: database, auth, catalog, listings and admin services
-- `src/app` holds pages and route handlers, `src/features` the screens, `src/ui` the controls and design tokens
+- `src/app`: pages and route handlers
+- `src/features`: the screens
+- `src/ui`: the controls and design tokens
+- `src/lib`: small helpers shared by server and browser, such as the checks on a listing's common answers
 - `seed`: demo data and the seed runner; `drizzle`: migrations
 - `tests`: integration and end-to-end suites; unit tests sit next to the code they test
