@@ -47,10 +47,10 @@ export function ListingCard(props: Props) {
           {conditionOf(condition).label}
         </span>
       </div>
-      <div className="p-3">
-        <h3 className="line-clamp-2 min-h-12 text-body font-medium group-hover:underline">{title}</h3>
-        {highlights.length > 0 && <p className="truncate text-small text-muted">{highlights.join(", ")}</p>}
-        <p className="mt-2 flex flex-wrap items-baseline gap-x-2 tabular-nums">
+      <div className="flex flex-1 flex-col p-3">
+        <h3 className="line-clamp-2 text-body font-medium group-hover:underline">{title}</h3>
+        {highlights.length > 0 && <p className="mt-0.5 truncate text-small text-muted">{highlights.join(", ")}</p>}
+        <p className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-2 tabular-nums">
           <span className="text-lead">{formatInr(pricePaise)}</span>
           {originalPricePaise ? (
             <s className="text-small text-muted">
@@ -64,7 +64,7 @@ export function ListingCard(props: Props) {
       </div>
     </>
   );
-  const frame = "block h-full overflow-hidden rounded border border-rule bg-paper";
+  const frame = "flex h-full flex-col overflow-hidden rounded border border-rule bg-paper";
 
   return href ? (
     <Link href={href} className={`group ${frame} hover:border-control`}>

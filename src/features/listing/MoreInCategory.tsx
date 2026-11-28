@@ -22,7 +22,7 @@ export function MoreInCategory({ slug, name, items }: Props) {
           See all<span className="sr-only"> in {name}</span>
         </Link>
       </div>
-      <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6">
+      <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 lg:gap-6">
         {items.map((item) => (
           <li key={item.number}>
             <ListingCard
