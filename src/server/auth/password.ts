@@ -29,11 +29,12 @@ export async function hashPassword(password: string): Promise<string> {
   return encode(LOG_N, R, P, salt, await derive(password, salt, LOG_N, R, P, KEY_BYTES));
 }
 
-export async function verifyPassword(password: string, stored: string | undefined): Promise<boolean> {
+// stored is null for an account that only signs in with Google or Facebook; that costs the same as an unknown email.
+export async function verifyPassword(password: string, stored: string | null | undefined): Promise<boolean> {
   const match = FORMAT.exec(stored ?? DUMMY_HASH);
   if (!match) return false;
   const [, logN, r, p, salt, hash] = match;
   const expected = Buffer.from(hash, "base64");
   const actual = await derive(password, Buffer.from(salt, "base64"), Number(logN), Number(r), Number(p), expected.length);
-  return timingSafeEqual(actual, expected) && stored !== undefined;
+  return timingSafeEqual(actual, expected) && stored != null;
 }

@@ -25,6 +25,7 @@ describe("password hashing", () => {
 
   it("rejects every password when there is no stored hash", async () => {
     expect(await verifyPassword("anything at all", undefined)).toBe(false);
+    expect(await verifyPassword("anything at all", null)).toBe(false);
   });
 
   it("rejects a stored value it cannot parse", async () => {

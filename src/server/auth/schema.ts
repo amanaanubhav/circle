@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, check, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, check, index, integer, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 export const users = pgTable(
   "users",
@@ -7,7 +7,8 @@ export const users = pgTable(
     id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
     email: text("email").notNull().unique(),
     displayName: text("display_name").notNull(),
-    passwordHash: text("password_hash").notNull(),
+    // Null for accounts that only ever sign in with Google or Facebook.
+    passwordHash: text("password_hash"),
     role: text("role", { enum: ["seller", "admin"] }).notNull().default("seller"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -31,6 +32,24 @@ export const sessions = pgTable(
   (t) => [
     index("sessions_user_idx").on(t.userId),
     check("sessions_id_check", sql`${t.id} ~ '^[0-9a-f]{64}$'`),
+  ],
+);
+
+export const oauthAccounts = pgTable(
+  "oauth_accounts",
+  {
+    provider: text("provider", { enum: ["google", "facebook"] }).notNull(),
+    providerUserId: text("provider_user_id").notNull(),
+    userId: bigint("user_id", { mode: "number" })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.provider, t.providerUserId] }),
+    index("oauth_accounts_user_idx").on(t.userId),
+    check("oauth_accounts_provider_check", sql`${t.provider} in ('google', 'facebook')`),
+    check("oauth_accounts_provider_user_id_check", sql`char_length(${t.providerUserId}) between 1 and 255`),
   ],
 );
 
