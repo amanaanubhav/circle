@@ -1,47 +1,38 @@
 "use server";
 
 import { adminAction } from "./admin-action";
-import { setCategoryFields as setCategoryFieldsService, setCategoryFieldsInput } from "./assignments";
-import { createCategory as createCategoryService, createCategoryInput } from "./categories";
-import {
-  createField as createFieldService,
-  createFieldInput,
-  retireField as retireFieldService,
-  retireFieldInput,
-  retireOption as retireOptionService,
-  retireOptionInput,
-  updateField as updateFieldService,
-  updateFieldInput,
-} from "./fields";
-import { publish as publishService, publishInput } from "./publish";
-import { restoreVersion as restoreVersionService, restoreVersionInput } from "./versions";
+import * as assignments from "./assignments";
+import * as categories from "./categories";
+import * as fields from "./fields";
+import * as publishing from "./publish";
+import * as versions from "./versions";
 
-export const createField = adminAction(createFieldInput, async (tx, input) => {
-  const field = await createFieldService(tx, input);
+export const createField = adminAction(fields.createFieldInput, async (tx, input) => {
+  const field = await fields.createField(tx, input);
   return {
     data: field,
     audit: { action: "create", entity: "field", entityId: field.id, summary: `Created field ${field.key}` },
   };
 });
 
-export const updateField = adminAction(updateFieldInput, async (tx, input) => {
-  const field = await updateFieldService(tx, input);
+export const updateField = adminAction(fields.updateFieldInput, async (tx, input) => {
+  const field = await fields.updateField(tx, input);
   return {
     data: null,
     audit: { action: "update", entity: "field", entityId: field.id, summary: `Updated field ${field.key}` },
   };
 });
 
-export const retireField = adminAction(retireFieldInput, async (tx, input) => {
-  const field = await retireFieldService(tx, input);
+export const retireField = adminAction(fields.retireFieldInput, async (tx, input) => {
+  const field = await fields.retireField(tx, input);
   return {
     data: null,
     audit: { action: "retire", entity: "field", entityId: field.id, summary: `Retired field ${field.key}` },
   };
 });
 
-export const retireOption = adminAction(retireOptionInput, async (tx, input) => {
-  const { field, option } = await retireOptionService(tx, input);
+export const retireOption = adminAction(fields.retireOptionInput, async (tx, input) => {
+  const { field, option } = await fields.retireOption(tx, input);
   return {
     data: null,
     audit: {
@@ -53,8 +44,8 @@ export const retireOption = adminAction(retireOptionInput, async (tx, input) => 
   };
 });
 
-export const createCategory = adminAction(createCategoryInput, async (tx, input) => {
-  const category = await createCategoryService(tx, input);
+export const createCategory = adminAction(categories.createCategoryInput, async (tx, input) => {
+  const category = await categories.createCategory(tx, input);
   const copied = input.copyFrom === null ? "" : ` from category ${input.copyFrom}`;
   return {
     data: category,
@@ -62,8 +53,8 @@ export const createCategory = adminAction(createCategoryInput, async (tx, input)
   };
 });
 
-export const setCategoryFields = adminAction(setCategoryFieldsInput, async (tx, input) => {
-  const { category, revision } = await setCategoryFieldsService(tx, input);
+export const setCategoryFields = adminAction(assignments.setCategoryFieldsInput, async (tx, input) => {
+  const { category, revision } = await assignments.setCategoryFields(tx, input);
   return {
     data: { revision },
     audit: {
@@ -75,16 +66,16 @@ export const setCategoryFields = adminAction(setCategoryFieldsInput, async (tx, 
   };
 });
 
-export const publish = adminAction(publishInput, async (tx, input) => {
-  const { category, version } = await publishService(tx, input);
+export const publish = adminAction(publishing.publishInput, async (tx, input) => {
+  const { category, version } = await publishing.publish(tx, input);
   return {
     data: version,
     audit: { action: "publish", entity: "category", entityId: category.id, summary: `Published ${category.name} v${version.version}` },
   };
 });
 
-export const restoreVersion = adminAction(restoreVersionInput, async (tx, input) => {
-  const { category, restored, version } = await restoreVersionService(tx, input);
+export const restoreVersion = adminAction(versions.restoreVersionInput, async (tx, input) => {
+  const { category, restored, version } = await versions.restoreVersion(tx, input);
   return {
     data: version,
     audit: {
