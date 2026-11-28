@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Condition, Requirement, Value } from "@/engine";
 import { AdminError, type Tx } from "@/server/admin/action";
 import { setCategoryFields } from "@/server/admin/assignments";
-import { createCategory, listCategoriesForAdmin, moveCategory } from "@/server/admin/categories";
+import { createCategory, findCategory, listCategoriesForAdmin, moveCategory } from "@/server/admin/categories";
 import { createField, listFields, retireField, retireOption, updateField } from "@/server/admin/fields";
 import { publish, publishInput, reviewPublish } from "@/server/admin/publish";
 import { fillRate, restoreVersion, versionHistory } from "@/server/admin/versions";
@@ -125,6 +125,12 @@ describe("categories", () => {
     await run((tx) => moveCategory(tx, { id: tables.id, direction: "up" }));
     await run((tx) => moveCategory(tx, { id: beds.id, direction: "up" }));
     expect((await listCategoriesForAdmin()).map((row) => row.name)).toEqual(["Beds", "Tables", "Sofas"]);
+  });
+
+  it("finds one category by its id and answers 404 for any other", async () => {
+    const paint = await run((tx) => createCategory(tx, { name: "Paint", groupLabel: null, copyFrom: null }));
+    expect(await findCategory(String(paint.id))).toMatchObject({ name: "Paint", liveVersion: null, listingCount: 0 });
+    for (const param of [String(paint.id + 1), "1 or 1=1"]) await expect(findCategory(param)).rejects.toThrow("404");
   });
 
   it("refuses a fifty-first category", async () => {
@@ -251,6 +257,7 @@ describe("publish review, publish and history", () => {
     const { category } = await paint();
     const [row] = await listCategoriesForAdmin();
     expect([row.status, row.liveVersion, row.hasUnpublishedChanges]).toEqual(["active", 1, false]);
+    expect(await findCategory(String(category.id))).toMatchObject({ status: "active", liveVersion: 1, hasUnpublishedChanges: false });
     expect((await versionHistory(category.id)).map((v) => [v.version, v.note])).toEqual([[1, "First version"]]);
   });
 
@@ -362,7 +369,8 @@ describe("publish review, publish and history", () => {
 describe("admin reads", () => {
   it("refuse anyone who is not an admin", async () => {
     session.admin = false;
-    for (const read of [listCategoriesForAdmin, listFields, () => reviewPublish(1), () => versionHistory(1), () => fillRate(1)]) {
+    const reads = [listCategoriesForAdmin, listFields, () => findCategory("1"), () => reviewPublish(1), () => versionHistory(1), () => fillRate(1)];
+    for (const read of reads) {
       await expect(read()).rejects.toThrow("not an admin");
     }
   });

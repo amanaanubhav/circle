@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { findCategory } from "@/features/admin/find-category";
 import { VersionList } from "@/features/admin/VersionList";
+import { findCategory } from "@/server/admin/categories";
 import { versionHistory } from "@/server/admin/versions";
 import { requireAdmin } from "@/server/auth/current-user";
 

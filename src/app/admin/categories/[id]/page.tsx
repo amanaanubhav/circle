@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CategoryEditor } from "@/features/admin/CategoryEditor";
-import { findCategory } from "@/features/admin/find-category";
 import { statusText } from "@/features/admin/status-text";
+import { findCategory } from "@/server/admin/categories";
 import { loadDraft } from "@/server/admin/draft";
 import { listFields } from "@/server/admin/fields";
 import { fillRate } from "@/server/admin/versions";

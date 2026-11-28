@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChangeGroups } from "@/features/admin/ChangeGroups";
-import { findCategory } from "@/features/admin/find-category";
 import { plural } from "@/features/admin/plural";
 import { PublishForm } from "@/features/admin/PublishForm";
+import { findCategory } from "@/server/admin/categories";
 import { reviewPublish } from "@/server/admin/publish";
 import { requireAdmin } from "@/server/auth/current-user";
 

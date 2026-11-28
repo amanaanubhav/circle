@@ -1,12 +1,13 @@
 import "server-only";
-import { asc, count, desc, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
+import { notFound } from "next/navigation";
 import { z } from "zod";
 import { compile } from "@/engine";
 import { requireAdmin } from "@/server/auth/current-user";
 import { db } from "@/server/db";
 import { categories, categoryFields, categoryVersions, listings } from "@/server/db/schema";
 import { AdminError, type Tx } from "./action";
-import { checksum, loadAllDrafts } from "./draft";
+import { checksum, loadAllDrafts, loadDraft } from "./draft";
 
 const MAX_CATEGORIES = 50;
 
@@ -104,4 +105,31 @@ export async function listCategoriesForAdmin() {
       hasUnpublishedChanges: version?.checksum !== checksum(compile(draft).schema),
     };
   });
+}
+
+export async function findCategory(param: string) {
+  await requireAdmin();
+  if (!/^\d{1,9}$/.test(param)) notFound();
+  const categoryId = Number(param);
+  const [[category], draft, [version], [listed]] = await Promise.all([
+    db.select().from(categories).where(eq(categories.id, categoryId)),
+    loadDraft(db, categoryId),
+    db
+      .select({ version: categoryVersions.version, checksum: categoryVersions.checksum })
+      .from(categoryVersions)
+      .where(eq(categoryVersions.categoryId, categoryId))
+      .orderBy(desc(categoryVersions.version))
+      .limit(1),
+    db
+      .select({ count: count() })
+      .from(listings)
+      .where(and(eq(listings.categoryId, categoryId), eq(listings.status, "active"))),
+  ]);
+  if (!category) notFound();
+  return {
+    ...category,
+    listingCount: listed.count,
+    liveVersion: version?.version ?? null,
+    hasUnpublishedChanges: version?.checksum !== checksum(compile(draft).schema),
+  };
 }
