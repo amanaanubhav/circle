@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatInr } from "@/engine";
+import { LogoMark } from "@/ui/Logo";
 import { conditionOf, type ConditionGrade } from "./conditions";
 
 type Props = {
@@ -16,44 +17,60 @@ type Props = {
   coverUrl?: string | null;
 };
 
+function savingPercent(pricePaise: number, originalPricePaise?: number | null) {
+  if (!originalPricePaise || originalPricePaise <= pricePaise) return null;
+  const percent = Math.round(((originalPricePaise - pricePaise) / originalPricePaise) * 100);
+  return percent > 0 ? percent : null;
+}
+
 export function ListingCard(props: Props) {
   const { href, title, pricePaise, originalPricePaise, condition, highlights, place, age, categoryName, coverUrl } = props;
+  const saving = savingPercent(pricePaise, originalPricePaise);
   const body = (
     <>
-      <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded bg-ledger">
+      <div className="relative aspect-square overflow-hidden bg-ledger">
         {coverUrl ? (
           <Image
             src={coverUrl}
             alt=""
             fill
             sizes="(min-width: 75rem) 18rem, (min-width: 48rem) 33vw, 50vw"
-            className="object-contain"
+            className="object-cover transition-transform duration-200 motion-safe:group-hover:scale-[1.02]"
           />
         ) : (
-          <span className="px-3 text-center text-lead text-muted">{categoryName}</span>
+          <div className="flex h-full flex-col items-center justify-center gap-2 px-3 text-center">
+            <LogoMark quiet className="size-12" />
+            <span className="text-small text-muted">{categoryName}</span>
+          </div>
         )}
+        <span className="absolute top-2 left-2 rounded border border-rule bg-paper px-1.5 py-0.5 text-meta font-medium text-ink">
+          {conditionOf(condition).label}
+        </span>
       </div>
-      <p className="mt-3 text-small font-medium text-muted">{conditionOf(condition).label}</p>
-      <h3 className="line-clamp-2 text-body font-medium group-hover:underline">{title}</h3>
-      {highlights.length > 0 && <p className="truncate text-small text-muted">{highlights.join(", ")}</p>}
-      <p className="mt-1 flex flex-wrap items-baseline gap-x-2 tabular-nums">
-        <span className="text-lead">{formatInr(pricePaise)}</span>
-        {originalPricePaise ? (
-          <s className="text-small text-muted">
-            <span className="sr-only">Original price </span>
-            {formatInr(originalPricePaise)}
-          </s>
-        ) : null}
-      </p>
-      <p className="mt-1 text-meta text-muted">{age ? `${place}, ${age}` : place}</p>
+      <div className="p-3">
+        <h3 className="line-clamp-2 min-h-12 text-body font-medium group-hover:underline">{title}</h3>
+        {highlights.length > 0 && <p className="truncate text-small text-muted">{highlights.join(", ")}</p>}
+        <p className="mt-2 flex flex-wrap items-baseline gap-x-2 tabular-nums">
+          <span className="text-lead">{formatInr(pricePaise)}</span>
+          {originalPricePaise ? (
+            <s className="text-small text-muted">
+              <span className="sr-only">Original price </span>
+              {formatInr(originalPricePaise)}
+            </s>
+          ) : null}
+          {saving !== null && <span className="text-small font-medium text-passed">Save {saving}%</span>}
+        </p>
+        <p className="mt-1 truncate text-meta text-muted">{age ? `${place} · ${age}` : place}</p>
+      </div>
     </>
   );
+  const frame = "block h-full overflow-hidden rounded border border-rule bg-paper";
 
   return href ? (
-    <Link href={href} className="group block">
+    <Link href={href} className={`group ${frame} hover:border-control`}>
       {body}
     </Link>
   ) : (
-    <div>{body}</div>
+    <div className={frame}>{body}</div>
   );
 }
