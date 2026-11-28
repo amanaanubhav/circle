@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Condition, Requirement, Value } from "@/engine";
 import { AdminError, type Tx } from "@/server/admin/action";
 import { setCategoryFields } from "@/server/admin/assignments";
-import { createCategory, findCategory, listCategoriesForAdmin, moveCategory } from "@/server/admin/categories";
+import { createCategory, findCategory, listCategoriesForAdmin } from "@/server/admin/categories";
 import { createField, listFields, retireField, retireOption, updateField } from "@/server/admin/fields";
 import { publish, publishInput, reviewPublish } from "@/server/admin/publish";
 import { fillRate, restoreVersion, versionHistory } from "@/server/admin/versions";
@@ -114,17 +114,6 @@ describe("categories", () => {
       ["paint", 1, 0, null, true],
       ["paint-2", 1, 0, null, true],
     ]);
-  });
-
-  it("moves a category past its neighbour", async () => {
-    const created = [];
-    for (const name of ["Beds", "Sofas", "Tables"]) {
-      created.push(await run((tx) => createCategory(tx, { name, groupLabel: null, copyFrom: null })));
-    }
-    const [beds, , tables] = created;
-    await run((tx) => moveCategory(tx, { id: tables.id, direction: "up" }));
-    await run((tx) => moveCategory(tx, { id: beds.id, direction: "up" }));
-    expect((await listCategoriesForAdmin()).map((row) => row.name)).toEqual(["Beds", "Tables", "Sofas"]);
   });
 
   it("finds one category by its id and answers 404 for any other", async () => {

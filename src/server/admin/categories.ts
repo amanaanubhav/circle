@@ -16,7 +16,6 @@ const name = z.string().trim().min(1).max(60);
 const groupLabel = z.string().trim().min(1).max(40).nullable();
 
 export const createCategoryInput = z.strictObject({ name, groupLabel: groupLabel.default(null), copyFrom: id.nullable().default(null) });
-export const moveCategoryInput = z.strictObject({ id, direction: z.enum(["up", "down"]) });
 
 export async function lockCategory(tx: Tx, categoryId: number) {
   const [category] = await tx.select().from(categories).where(eq(categories.id, categoryId)).for("update");
@@ -56,23 +55,6 @@ export async function createCategory(tx: Tx, input: z.output<typeof createCatego
     );
   }
   return category;
-}
-
-export async function moveCategory(tx: Tx, input: z.output<typeof moveCategoryInput>) {
-  const rows = await tx
-    .select({ id: categories.id, name: categories.name, position: categories.position })
-    .from(categories)
-    .orderBy(asc(categories.position), asc(categories.id))
-    .for("update");
-  const from = rows.findIndex((row) => row.id === input.id);
-  if (from === -1) throw new AdminError("That category no longer exists");
-  const to = input.direction === "up" ? from - 1 : from + 1;
-  if (to < 0 || to >= rows.length) return rows[from];
-  [rows[from], rows[to]] = [rows[to], rows[from]];
-  for (const [position, row] of rows.entries()) {
-    if (row.position !== position) await tx.update(categories).set({ position }).where(eq(categories.id, row.id));
-  }
-  return rows[to];
 }
 
 export async function listCategoriesForAdmin() {
