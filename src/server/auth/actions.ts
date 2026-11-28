@@ -9,7 +9,7 @@ import { safeNextPath } from "./current-user";
 import { hashPassword, verifyPassword } from "./password";
 import { users } from "./schema";
 import { createSession, invalidateSession, SESSION_COOKIE, type Role } from "./session";
-import { clearAttempts, clientIp, EMAIL_RULE, IP_RULE, refundAttempt, SIGN_UP_RULE, takeAttempt } from "./throttle";
+import { clearAttempts, clientIp, EMAIL_RULE, IP_RULE, SIGN_UP_RULE, takeAttempt } from "./throttle";
 
 export type AuthState = { error: string; email: string; displayName?: string } | null;
 
@@ -74,7 +74,7 @@ export async function signIn(_state: AuthState, formData: FormData): Promise<Aut
   const valid = await verifyPassword(password, user?.passwordHash);
   if (!valid || !user) return { error: INCORRECT, email };
 
-  await Promise.all([clearAttempts(emailKey), refundAttempt(ipKey)]);
+  await clearAttempts(emailKey);
   await startSession(user.id, user.role);
   redirect(safeNextPath(field(formData, "next")));
 }
