@@ -14,6 +14,7 @@ test("HTML, API and not found responses carry the security headers", async ({ re
     { path: "/", status: 200 },
     { path: "/api/v1/categories", status: 200 },
     { path: "/no-such-page", status: 404 },
+    { path: "/apix", status: 404 },
   ];
   for (const { path, status } of routes) {
     const response = await request.get(path);
