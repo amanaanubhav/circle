@@ -10,9 +10,9 @@ export function CategoryTiles({ tiles }: { tiles: Tile[] }) {
       <h2 id="categories-title" className="text-title">
         Shop by category
       </h2>
-      <ul className="mt-5 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:gap-x-4 lg:grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]">
+      <ul className="mt-5 grid grid-cols-3 gap-x-3 gap-y-5 max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:scroll-px-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1 max-sm:[scrollbar-width:none] sm:grid-cols-4 md:gap-x-4 lg:grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]">
         {tiles.map((tile) => (
-          <li key={tile.slug}>
+          <li key={tile.slug} className="max-sm:w-[28%] max-sm:shrink-0 max-sm:snap-start">
             <Link href={`/?category=${tile.slug}`} className="group block rounded-tile">
               <span className="relative flex aspect-square items-center justify-center overflow-hidden rounded-tile bg-ledger">
                 {tile.coverUrl ? (
