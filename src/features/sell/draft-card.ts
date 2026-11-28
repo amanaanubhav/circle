@@ -27,6 +27,5 @@ export function draftCard(
       .filter((field) => field.highlight && visible.has(field.key) && values[field.key] !== undefined)
       .flatMap((field) => formatHighlight(field, values[field.key]) ?? []),
     place: common.locality.trim() || CITY,
-    categoryName,
   };
 }

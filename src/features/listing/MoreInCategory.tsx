@@ -34,7 +34,6 @@ export function MoreInCategory({ slug, name, items }: Props) {
               highlights={item.highlights}
               place={item.locality}
               age={ageText(item.createdAt)}
-              categoryName={item.categoryName}
               coverUrl={item.cover?.url}
             />
           </li>

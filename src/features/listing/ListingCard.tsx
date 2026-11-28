@@ -13,7 +13,6 @@ type Props = {
   highlights: string[];
   place: string;
   age?: string;
-  categoryName: string;
   coverUrl?: string | null;
 };
 
@@ -24,7 +23,7 @@ function savingPercent(pricePaise: number, originalPricePaise?: number | null) {
 }
 
 export function ListingCard(props: Props) {
-  const { href, title, pricePaise, originalPricePaise, condition, highlights, place, age, categoryName, coverUrl } = props;
+  const { href, title, pricePaise, originalPricePaise, condition, highlights, place, age, coverUrl } = props;
   const saving = savingPercent(pricePaise, originalPricePaise);
   const body = (
     <>
@@ -40,7 +39,7 @@ export function ListingCard(props: Props) {
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-3 text-center">
             <LogoMark quiet className="size-12" />
-            <span className="text-small text-muted">{categoryName}</span>
+            <span className="text-small text-muted">No photo</span>
           </div>
         )}
         <span className="absolute top-2 left-2 rounded border border-rule bg-paper px-1.5 py-0.5 text-meta font-medium text-ink">

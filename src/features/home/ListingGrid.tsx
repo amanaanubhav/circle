@@ -24,7 +24,6 @@ export function ListingGrid({ items, moreHref, empty }: Props) {
               highlights={item.highlights}
               place={item.locality}
               age={ageText(item.createdAt)}
-              categoryName={item.categoryName}
               coverUrl={item.cover?.url}
             />
           </li>
