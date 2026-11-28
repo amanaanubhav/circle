@@ -59,8 +59,10 @@ export async function signIn(_state: AuthState, formData: FormData): Promise<Aut
   if (!parsed.success) return { error: INCORRECT, email: field(formData, "email") };
   const { email, password } = parsed.data;
 
-  const emailKey = `email:${email}`;
-  const ipKey = `ip:${await clientIp()}`;
+  const ip = await clientIp();
+  // The demo emails are public, so a count per email alone would let anyone lock those accounts.
+  const emailKey = `email:${email}:${ip}`;
+  const ipKey = `ip:${ip}`;
   if (!(await takeAttempt(ipKey, IP_RULE)) || !(await takeAttempt(emailKey, EMAIL_RULE))) {
     return { error: TOO_MANY, email };
   }

@@ -80,7 +80,7 @@ describe("accounts", () => {
     expect(unknown?.error).toBe("Email or password is incorrect");
   });
 
-  it("locks the email after five failures, even for the right password", { timeout: 30_000 }, async () => {
+  it("locks the email after five failures from one address, even for the right password", { timeout: 30_000 }, async () => {
     await signUpSeller();
     for (let i = 0; i < 5; i++) {
       expect((await signIn(null, form({ email, password: "not the password" })))?.error).toBe(
@@ -88,6 +88,8 @@ describe("accounts", () => {
       );
     }
     expect((await signIn(null, form({ email, password })))?.error).toBe("Too many attempts. Try again later.");
+    request.ip = "198.19.0.1";
+    await expect(signIn(null, form({ email, password }))).rejects.toThrow(/^redirect \/$/);
   });
 
   it("rejects an expired session", async () => {
