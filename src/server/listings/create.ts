@@ -64,7 +64,7 @@ type ErrorBody = { code: string; message: string; fields?: Record<string, string
 type Failure = { ok: false; status: number; error: ErrorBody };
 export type CreateListingResult = { ok: true; number: number } | Failure;
 
-function fail(status: number, code: string, message: string, extra?: Omit<ErrorBody, "code" | "message">): Failure {
+export function fail(status: number, code: string, message: string, extra?: Omit<ErrorBody, "code" | "message">): Failure {
   return { ok: false, status, error: { code, message, ...extra } };
 }
 
