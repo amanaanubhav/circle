@@ -7,7 +7,7 @@ import { Button } from "@/ui/Button";
 type Props = { number: number; title: string; active: boolean };
 
 const destructive =
-  "inline-flex h-12 items-center rounded px-1 font-medium text-serial underline enabled:hover:text-ink disabled:opacity-50 md:h-10";
+  "inline-flex h-12 items-center rounded px-1 font-medium text-ink underline enabled:hover:text-ruling disabled:opacity-50 md:h-10";
 
 export function ListingActions({ number, title, active }: Props) {
   const [confirming, setConfirming] = useState(false);

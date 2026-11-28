@@ -110,8 +110,9 @@ export async function getListing(number: number) {
 
 export async function yourListings() {
   const user = await requireUser("/account/listings");
-  return db
+  const rows = await db
     .select({
+      id: listings.id,
       number: listings.number,
       title: listings.title,
       pricePaise: listings.pricePaise,
@@ -121,4 +122,6 @@ export async function yourListings() {
     .from(listings)
     .where(and(eq(listings.sellerId, user.id), ne(listings.status, "removed")))
     .orderBy(desc(listings.id));
+  const coverOf = await covers(rows.map((row) => row.id));
+  return rows.map(({ id, ...listing }) => ({ ...listing, cover: coverOf.get(id) ?? null }));
 }
