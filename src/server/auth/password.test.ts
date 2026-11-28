@@ -19,8 +19,8 @@ describe("password hashing", () => {
   });
 
   it("treats composed and decomposed accents as the same password", async () => {
-    const stored = await hashPassword("café au lait");
-    expect(await verifyPassword("café au lait", stored)).toBe(true);
+    const stored = await hashPassword("caf\u00e9 au lait");
+    expect(await verifyPassword("cafe\u0301 au lait", stored)).toBe(true);
   });
 
   it("rejects every password when there is no stored hash", async () => {
