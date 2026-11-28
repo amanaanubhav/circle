@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, count, eq, getTableColumns, sql } from "drizzle-orm";
 import { z } from "zod";
-import { fieldTypes, keyFrom, kindOf, type FieldConfig, type FieldType, type Option } from "@/engine";
+import { fieldTypes, keyFrom, kindOf, takesOptions, type FieldConfig, type FieldType, type Option } from "@/engine";
 import { requireAdmin } from "@/server/auth/current-user";
 import { db } from "@/server/db";
 import { categories, categoryFields, fields, listings } from "@/server/db/schema";
@@ -50,10 +50,6 @@ export const updateFieldInput = z.strictObject({
 export const retireFieldInput = z.strictObject({ id });
 
 export const retireOptionInput = z.strictObject({ id, value: z.string().max(80) });
-
-function takesOptions(type: FieldType): boolean {
-  return (fieldTypes[type].config as string[]).includes("options");
-}
 
 function checkConfig(type: FieldType, config: FieldConfig, options: Option[]) {
   const allowed: string[] = fieldTypes[type].config;

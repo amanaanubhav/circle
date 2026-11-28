@@ -17,6 +17,11 @@ export const fieldTypes = {
   dimensions: { kind: "dimensions", operators: ["answered"], config: ["help", "unit", "max"] },
 } satisfies Record<FieldType, FieldTypeDef>;
 
+export function takesOptions(type: FieldType): boolean {
+  const config: string[] = fieldTypes[type].config;
+  return config.includes("options");
+}
+
 export function kindOf(type: FieldType): ValueKind {
   return fieldTypes[type].kind;
 }

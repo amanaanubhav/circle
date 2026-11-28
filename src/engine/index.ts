@@ -1,5 +1,5 @@
 export type * from "./types";
-export { fieldTypes, kindOf } from "./registry";
+export { fieldTypes, kindOf, takesOptions } from "./registry";
 export { keyFrom } from "./keys";
 export { fromInput, toInput } from "./input";
 export { visibleFields } from "./visibility";

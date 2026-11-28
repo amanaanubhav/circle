@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
-import { fieldTypes } from "@/engine";
+import { takesOptions } from "@/engine";
 import { retireField, retireOption, updateField } from "@/server/admin/actions";
 import type { ActionResult } from "@/server/admin/admin-action";
 import type { listFields } from "@/server/admin/fields";
@@ -58,7 +58,6 @@ export function EditFieldForm({ field }: { field: ListedField }) {
   const [failure, setFailure] = useState("");
   const [retiringOption, setRetiringOption] = useState<string | null>(null);
   const [retiringField, setRetiringField] = useState(false);
-  const supported: string[] = fieldTypes[field.type].config;
   const summary = [
     ...(labelError ? [{ id: "field-label", message: labelError }] : []),
     ...Object.entries(settingErrors).map(([id, message]) => ({ id: `setting-${id}`, message })),
@@ -119,7 +118,7 @@ export function EditFieldForm({ field }: { field: ListedField }) {
           errors={settingErrors}
           onChange={(name, value) => setSettings((current) => ({ ...current, [name]: value }))}
         />
-        {supported.includes("options") && (
+        {takesOptions(field.type) && (
           <fieldset>
             <legend className="text-label">Options</legend>
             <p className="text-small text-muted">

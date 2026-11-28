@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
-import { fieldTypes, keyFrom, type FieldType } from "@/engine";
+import { keyFrom, takesOptions, type FieldType } from "@/engine";
 import { createField } from "@/server/admin/actions";
 import { Button } from "@/ui/Button";
 import { ErrorSummary } from "@/ui/ErrorSummary";
@@ -31,8 +31,7 @@ export function CreateFieldForm({ takenKeys, onCreated }: Props) {
   const [failure, setFailure] = useState("");
 
   const key = keyFrom(label, new Set(takenKeys));
-  const supported: string[] = type ? fieldTypes[type].config : [];
-  const hasOptions = supported.includes("options");
+  const hasOptions = type !== "" && takesOptions(type);
   const summary = [
     ...Object.entries(errors).map(([id, message]) => ({ id, message })),
     ...Object.entries(settingErrors).map(([id, message]) => ({ id: `setting-${id}`, message })),

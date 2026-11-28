@@ -1,4 +1,4 @@
-import { fieldTypes, type FieldTypeDef } from "./registry";
+import { fieldTypes, takesOptions, type FieldTypeDef } from "./registry";
 import type { CompiledField, CompiledSchema, Diagnostic, DraftField, FieldConfig, Limits, Operator, Rule } from "./types";
 import { checkValue } from "./validate";
 import { isDate, isLiveOption } from "./values";
@@ -50,7 +50,7 @@ function build(draft: DraftField): CompiledField {
   };
   const limits: Limits = pick(limitKeys);
   if (Object.keys(limits).length > 0) field.limits = limits;
-  if (def.config.includes("options")) {
+  if (takesOptions(draft.type)) {
     const allowed = draft.allowedOptions;
     field.options = (draft.config.options ?? [])
       .filter((o) => allowed === null || allowed.includes(o.value))
