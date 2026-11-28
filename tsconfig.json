@@ -35,7 +35,6 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "tests/**/*.ts",
-    "scripts/**/*.ts",
     "seed/**/*.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"

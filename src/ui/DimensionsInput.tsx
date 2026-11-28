@@ -1,6 +1,6 @@
 import { controlClass } from "./control";
 
-export type DimensionsText = { l: string; w: string; h: string };
+type DimensionsText = { l: string; w: string; h: string };
 
 type Props = {
   id: string;

@@ -11,7 +11,3 @@ export type ConditionGrade = (typeof conditions)[number]["value"];
 export function conditionOf(value: ConditionGrade) {
   return conditions.find((c) => c.value === value)!;
 }
-
-export function conditionLabel(value: ConditionGrade): string {
-  return conditionOf(value).label;
-}

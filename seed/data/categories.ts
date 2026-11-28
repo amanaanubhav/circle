@@ -13,7 +13,6 @@ export type SeedCategory = {
   slug: string;
   name: string;
   group: string;
-  position: number;
   titlePattern?: string;
   assignments: SeedAssignment[];
 };
@@ -67,7 +66,6 @@ export const categories: SeedCategory[] = [
     slug: "mobile-phones",
     name: "Mobile phones",
     group: "Phones",
-    position: 1,
     titlePattern: "{brand} {model}, {storage}",
     assignments: phoneAssignments,
   },
@@ -75,7 +73,6 @@ export const categories: SeedCategory[] = [
     slug: "laptops",
     name: "Laptops",
     group: "Laptops",
-    position: 2,
     titlePattern: "{brand} {model}, {ram} RAM",
     assignments: [
       {
@@ -115,7 +112,6 @@ export const categories: SeedCategory[] = [
     slug: "headphones",
     name: "Headphones",
     group: "Electronics",
-    position: 3,
     assignments: [
       {
         field: "brand",
@@ -137,14 +133,12 @@ export const categories: SeedCategory[] = [
     slug: "tablets",
     name: "Tablets",
     group: "Electronics",
-    position: 4,
     assignments: phoneAssignments,
   },
   {
     slug: "sofas",
     name: "Sofas",
     group: "Home Furniture",
-    position: 5,
     titlePattern: "{seating_capacity} seater {sofa_type}",
     assignments: [
       { field: "sofa_type", group: specs, requirement: "required" },
@@ -168,7 +162,6 @@ export const categories: SeedCategory[] = [
     slug: "beds",
     name: "Beds",
     group: "Home Furniture",
-    position: 6,
     assignments: [
       { field: "bed_size", group: specs, requirement: "required", highlight: true },
       { field: "frame_material", group: specs, requirement: "required" },
@@ -185,7 +178,6 @@ export const categories: SeedCategory[] = [
     slug: "office-chairs",
     name: "Office chairs",
     group: "Home Office",
-    position: 7,
     assignments: [
       { field: "brand", group: specs, requirement: "optional", allowedOptions: furnitureBrands },
       {
@@ -205,7 +197,6 @@ export const categories: SeedCategory[] = [
     slug: "washing-machines",
     name: "Washing machines",
     group: "Appliances",
-    position: 8,
     assignments: [
       {
         field: "brand",

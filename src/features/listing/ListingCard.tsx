@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatInr } from "@/engine";
-import { conditionLabel, type ConditionGrade } from "./conditions";
+import { conditionOf, type ConditionGrade } from "./conditions";
 
 type Props = {
   href?: string;
@@ -33,7 +33,7 @@ export function ListingCard(props: Props) {
           <span className="px-3 text-center text-lead text-muted">{categoryName}</span>
         )}
       </div>
-      <p className="mt-3 text-small font-medium text-muted">{conditionLabel(condition)}</p>
+      <p className="mt-3 text-small font-medium text-muted">{conditionOf(condition).label}</p>
       <h3 className="line-clamp-2 text-body font-medium group-hover:underline">{title}</h3>
       {highlights.length > 0 && <p className="truncate text-small text-muted">{highlights.join(", ")}</p>}
       <p className="mt-1 flex flex-wrap items-baseline gap-x-2 tabular-nums">

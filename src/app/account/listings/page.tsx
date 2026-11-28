@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { formatInr } from "@/engine";
 import { ListingActions } from "@/features/account/ListingActions";
-import { requireUser } from "@/server/auth/current-user";
 import { yourListings } from "@/server/listings";
 
 export const metadata: Metadata = { title: "Your listings" };
@@ -10,7 +9,6 @@ export const metadata: Metadata = { title: "Your listings" };
 const listedOn = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 export default async function YourListingsPage() {
-  await requireUser("/account/listings");
   const listings = await yourListings();
 
   return (
