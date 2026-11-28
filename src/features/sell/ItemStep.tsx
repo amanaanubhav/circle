@@ -1,9 +1,10 @@
 import type { CompiledSchema, RawInput } from "@/engine";
 import { conditions } from "@/features/listing/conditions";
 import { SchemaForm } from "@/features/schema-form/SchemaForm";
+import { MAX_BUYER_NOTE } from "@/lib/limits";
 import { Field } from "@/ui/Field";
 import { Textarea } from "@/ui/Textarea";
-import { BUYER_NOTE_MAX, type Common, type CommonErrors, type CommonKey } from "./common";
+import type { Common, CommonErrors, CommonKey } from "./common";
 
 type Props = {
   schema: CompiledSchema;
@@ -63,7 +64,7 @@ export function ItemStep({ schema, raw, errors, onChange, onBlur, common, common
             <Textarea
               {...control}
               rows={3}
-              limit={BUYER_NOTE_MAX}
+              limit={MAX_BUYER_NOTE}
               value={common.buyerNote}
               onChange={(value) => onCommonChange("buyerNote", value)}
               onBlur={() => onCommonBlur("buyerNote")}

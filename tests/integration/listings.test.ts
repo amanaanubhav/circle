@@ -188,11 +188,13 @@ describe("creating a listing", () => {
     expect(await createListing(input(), await createSeller("Ravi"))).toMatchObject({ ok: true });
   });
 
-  it("reports common field errors by key and rejects unexpected keys", () => {
-    const body = { ...input(), common: { ...input().common, title: "abc" } };
+  it("reports common field errors by key in the sell form's words and rejects unexpected keys", () => {
+    const body = { ...input(), common: { ...input().common, title: "abc", condition: "" } };
     expect(parseCreateListing(body)).toMatchObject({
       status: 422,
-      error: { fields: { "common.title": expect.any(String) } },
+      error: {
+        fields: { "common.title": "Title must be at least 5 characters", "common.condition": "Select the overall condition" },
+      },
     });
     expect(parseCreateListing({ ...input(), sellerId: 1 })).toMatchObject({ status: 400 });
     expect(parseCreateListing({ ...input(), clientKey: "short" })).toMatchObject({ status: 400 });
@@ -205,7 +207,7 @@ describe("creating a listing", () => {
       error: { fields: { "common.title": expect.any(String) } },
     });
     expect(parseCreateListing(withCommon({ title: "\u{1F4F1}".repeat(80) }))).toMatchObject({ ok: true });
-    expect(parseCreateListing(withCommon({ locality: "Indira\u0000nagar" }))).toMatchObject({ status: 422 });
+    expect(parseCreateListing(withCommon({ locality: "Indira\u0000nagar" }))).toMatchObject({ status: 400 });
     expect(parseCreateListing({ ...input(), attributes: { brand: "apple\u0000" } })).toMatchObject({ status: 400 });
   });
 

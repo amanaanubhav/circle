@@ -3,8 +3,9 @@ import { formatInr, formatValue } from "@/engine";
 import type { CompiledField, Value } from "@/engine";
 import { conditions } from "@/features/listing/conditions";
 import { ListingCard } from "@/features/listing/ListingCard";
+import { rupees } from "@/lib/check-common";
 import { Button } from "@/ui/Button";
-import { CITY, rupees, type Common, type CommonErrors } from "./common";
+import { CITY, type Common, type CommonErrors } from "./common";
 
 type Row = { id: string; label: string; answer: string; error?: string };
 

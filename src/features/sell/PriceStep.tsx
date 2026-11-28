@@ -1,7 +1,8 @@
+import { MAX_DESCRIPTION } from "@/lib/limits";
 import { Field } from "@/ui/Field";
 import { Textarea } from "@/ui/Textarea";
 import { TextInput } from "@/ui/TextInput";
-import { CITY, DESCRIPTION_MAX, type Common, type CommonErrors, type CommonKey } from "./common";
+import { CITY, type Common, type CommonErrors, type CommonKey } from "./common";
 
 type Props = {
   common: Common;
@@ -29,7 +30,7 @@ export function PriceStep({ common, errors, onChange, onBlur }: Props) {
         {(control) => <TextInput {...control} {...bind("title")} />}
       </Field>
       <Field id="common-description" label="Description" requirement="optional" error={errors.description}>
-        {(control) => <Textarea {...control} {...bind("description")} limit={DESCRIPTION_MAX} />}
+        {(control) => <Textarea {...control} {...bind("description")} limit={MAX_DESCRIPTION} />}
       </Field>
       <Field id="common-priceRupees" label="Price, in rupees" requirement="required" error={errors.priceRupees}>
         {(control) => <TextInput {...control} {...bind("priceRupees")} inputMode="numeric" prefix="₹" autoComplete="off" />}

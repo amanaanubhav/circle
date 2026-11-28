@@ -4,7 +4,8 @@ import { and, DrizzleQueryError, eq, gt, sql } from "drizzle-orm";
 import { DatabaseError } from "pg";
 import { z } from "zod";
 import { validate } from "@/engine";
-import { MAX_RUPEES } from "@/lib/limits";
+import { checkCommon } from "@/lib/check-common";
+import { MAX_BUYER_NOTE, MAX_DESCRIPTION, MAX_RUPEES } from "@/lib/limits";
 import { todayInIndia } from "@/lib/today";
 import { hashToken } from "@/server/auth/session";
 import { latestVersion } from "@/server/catalog";
@@ -14,18 +15,6 @@ import { categories, listings } from "@/server/db/schema";
 const MAX_LISTINGS = 2000;
 // Keeps one account from filling the total cap for everyone.
 const MAX_LISTINGS_PER_SELLER_PER_DAY = 20;
-
-const commonMessages: Record<string, string> = {
-  title: "Enter a title of 5 to 80 characters",
-  description: "Keep the description to 2,000 characters",
-  priceRupees: "Enter a price from ₹1 to ₹1 crore in whole rupees",
-  originalPriceRupees: "The original price must be higher than the price, up to ₹1 crore",
-  condition: "Select the condition",
-  buyerNote: "Keep the note for buyers to 500 characters",
-  locality: "Enter a locality of 2 to 60 characters",
-  city: "Enter a city of 2 to 40 characters",
-  pinCode: "Enter a six-digit PIN code",
-};
 
 // Postgres counts code points, where zod counts UTF-16 units, and refuses NUL in text.
 const text = (min: number, max: number) =>
@@ -41,11 +30,11 @@ const createListingInput = z.strictObject({
   common: z
     .strictObject({
       title: text(5, 80),
-      description: text(0, 2000).default(""),
+      description: text(0, MAX_DESCRIPTION).default(""),
       priceRupees: z.int().min(1).max(MAX_RUPEES),
       originalPriceRupees: z.int().max(MAX_RUPEES).optional(),
       condition: z.enum(["brand-new", "like-new", "lightly-used", "regularly-used", "needs-repair"]),
-      buyerNote: text(0, 500).default(""),
+      buyerNote: text(0, MAX_BUYER_NOTE).default(""),
       locality: text(2, 60),
       city: text(2, 40).default("Bengaluru"),
       pinCode: z.string().regex(/^[1-9][0-9]{5}$/),
@@ -60,6 +49,8 @@ const createListingInput = z.strictObject({
 
 export type CreateListingInput = z.infer<typeof createListingInput>;
 
+const sentCommon = z.object({ common: z.record(z.string(), z.unknown()) });
+
 type ErrorBody = { code: string; message: string; fields?: Record<string, string>; currentVersionId?: number };
 type Failure = { ok: false; status: number; error: ErrorBody };
 export type CreateListingResult = { ok: true; number: number } | Failure;
@@ -71,14 +62,16 @@ export function fail(status: number, code: string, message: string, extra?: Omit
 export function parseCreateListing(body: unknown): { ok: true; input: CreateListingInput } | Failure {
   const parsed = createListingInput.safeParse(body);
   if (parsed.success) return { ok: true, input: parsed.data };
+  // Each refusal gets the sell form's words; one the form's check cannot word, such as a NUL, is a malformed request.
+  const messages = checkCommon(sentCommon.safeParse(body).data?.common ?? {});
   const fields: Record<string, string> = {};
   for (const issue of parsed.error.issues) {
     const [group, key] = issue.path;
     const known = issue.path.length === 2 && group === "common" && typeof key === "string";
-    if (!known || !Object.hasOwn(commonMessages, key)) {
+    if (!known || !Object.hasOwn(messages, key)) {
       return fail(400, "invalid_request", "The request does not match what this endpoint expects.");
     }
-    fields[`common.${key}`] = commonMessages[key];
+    fields[`common.${key}`] = messages[key];
   }
   return fail(422, "validation_failed", "Some answers need fixing.", { fields });
 }

@@ -3,7 +3,8 @@ import { formatValue } from "@/engine";
 import type { CompiledField, Value } from "@/engine";
 import { conditions } from "@/features/listing/conditions";
 import type { ListingCard } from "@/features/listing/ListingCard";
-import { CITY, rupees, type Common } from "./common";
+import { rupees } from "@/lib/check-common";
+import { CITY, type Common } from "./common";
 
 type CardProps = ComponentProps<typeof ListingCard>;
 
