@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { formatValue, type CompiledField, type Value } from "@/engine";
+import { formatHighlight, type CompiledField, type Value } from "@/engine";
 import { conditions } from "@/features/listing/conditions";
 import type { ListingCard } from "@/features/listing/ListingCard";
 import { rupees } from "@/lib/check-common";
@@ -25,7 +25,7 @@ export function draftCard(
     condition,
     highlights: fields
       .filter((field) => field.highlight && visible.has(field.key) && values[field.key] !== undefined)
-      .map((field) => formatValue(field, values[field.key])),
+      .flatMap((field) => formatHighlight(field, values[field.key]) ?? []),
     place: common.locality.trim() || CITY,
     categoryName,
   };

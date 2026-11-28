@@ -1,6 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, lt, ne, type SQL } from "drizzle-orm";
-import { formatValue, visibleFields, type CompiledSchema, type Value } from "@/engine";
+import { formatHighlight, visibleFields, type CompiledSchema, type Value } from "@/engine";
 import { requireUser } from "@/server/auth/current-user";
 import { db } from "@/server/db";
 import { categories, categoryVersions, listingImages, listings } from "@/server/db/schema";
@@ -13,7 +13,7 @@ function highlights(schema: CompiledSchema, attributes: Record<string, Value>): 
   const visible = visibleFields(schema, attributes);
   return schema.fields
     .filter((field) => field.highlight && visible.has(field.key) && attributes[field.key] !== undefined)
-    .map((field) => formatValue(field, attributes[field.key]));
+    .flatMap((field) => formatHighlight(field, attributes[field.key]) ?? []);
 }
 
 async function covers(listingIds: number[]) {

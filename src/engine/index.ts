@@ -4,6 +4,6 @@ export { keyFrom } from "./keys";
 export { fromInput, toInput } from "./input";
 export { visibleFields } from "./visibility";
 export { validate } from "./validate";
-export { formatInr, formatValue } from "./format";
+export { formatHighlight, formatInr, formatValue } from "./format";
 export { canonicalJson, compile } from "./compile";
 export { diff, isAffected } from "./diff";

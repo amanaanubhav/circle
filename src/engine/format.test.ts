@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatInr, formatValue } from "./format";
+import { formatHighlight, formatInr, formatValue } from "./format";
 import { field, storageOptions } from "./test-fields";
 import type { CompiledField, Value } from "./types";
 
@@ -33,6 +33,26 @@ describe("formatValue", () => {
     ["dimensions without a unit", field("size", "dimensions"), { l: 1.5, w: 2, h: 3 }, "1.5 x 2 x 3"],
   ])("shows %s", (_, f, value, expected) => {
     expect(formatValue(f, value)).toBe(expected);
+  });
+});
+
+describe("formatHighlight", () => {
+  const armrests = field("armrests", "radio", {
+    options: [
+      { value: "none", label: "None" },
+      { value: "fixed", label: "Fixed" },
+    ],
+  });
+
+  it.each<[string, CompiledField, Value, string | null]>([
+    ["true as the field's label", field("noise_cancelling", "boolean"), true, "Noise cancelling"],
+    ["false as nothing", field("noise_cancelling", "boolean"), false, null],
+    ["a None option as nothing", armrests, "none", null],
+    ["any other option by its label", armrests, "fixed", "Fixed"],
+    ["a percentage after its label", field("battery_health", "number", { unit: "%" }), 86, "Battery health 86%"],
+    ["a number with its unit", field("capacity", "number", { unit: "kg" }), 7.5, "7.5 kg"],
+  ])("shows %s", (_, f, value, expected) => {
+    expect(formatHighlight(f, value)).toBe(expected);
   });
 });
 

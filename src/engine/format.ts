@@ -29,6 +29,14 @@ export function formatValue(field: CompiledField, value: Value): string {
   return label(value);
 }
 
+// Cards list highlights without their labels, where a bare Yes, No, None or 86% would mean nothing.
+export function formatHighlight(field: CompiledField, value: Value): string | null {
+  if (typeof value === "boolean") return value ? field.label : null;
+  const text = formatValue(field, value);
+  if (text === "None") return null;
+  return field.unit === "%" ? `${field.label} ${text}` : text;
+}
+
 export function formatInr(paise: number): string {
   return rupees.format(paise / 100);
 }
