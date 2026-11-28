@@ -1,4 +1,4 @@
-import type { FieldType } from "@/engine";
+import type { FieldType, Requirement } from "@/engine";
 
 export const typeLabels: Record<FieldType, string> = {
   text: "Short text",
@@ -10,4 +10,10 @@ export const typeLabels: Record<FieldType, string> = {
   date: "Date",
   boolean: "Yes or no",
   dimensions: "Dimensions",
+};
+
+export const requirementLabels: Record<Requirement, string> = {
+  required: "Required",
+  recommended: "Recommended",
+  optional: "Optional",
 };

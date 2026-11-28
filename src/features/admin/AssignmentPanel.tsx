@@ -7,7 +7,7 @@ import { RadioGroup } from "@/ui/RadioGroup";
 import { TextInput } from "@/ui/TextInput";
 import { rowErrors, type EditorRow } from "./draft-rows";
 import { RuleBuilder } from "./RuleBuilder";
-import { typeLabels } from "./type-labels";
+import { requirementLabels, typeLabels } from "./type-labels";
 
 type Props = {
   row: EditorRow;
@@ -17,11 +17,7 @@ type Props = {
   onRemove: () => string | undefined;
 };
 
-const requirements = [
-  { value: "required", label: "Required" },
-  { value: "recommended", label: "Recommended" },
-  { value: "optional", label: "Optional" },
-];
+const requirementOptions = Object.entries(requirementLabels).map(([value, label]) => ({ value, label }));
 
 export function AssignmentPanel({ row, earlier, groups, onChange, onRemove }: Props) {
   const [refusal, setRefusal] = useState("");
@@ -59,7 +55,7 @@ export function AssignmentPanel({ row, earlier, groups, onChange, onRemove }: Pr
         {({ id }) => (
           <RadioGroup
             id={id}
-            options={requirements}
+            options={requirementOptions}
             value={row.requirement}
             onChange={(value) => onChange({ requirement: value as Requirement })}
           />

@@ -1,6 +1,6 @@
 import { Button } from "@/ui/Button";
 import { canMove, ruleText, type EditorRow } from "./draft-rows";
-import { typeLabels } from "./type-labels";
+import { requirementLabels, typeLabels } from "./type-labels";
 
 type Props = {
   rows: EditorRow[];
@@ -9,8 +9,6 @@ type Props = {
   onSelect: (key: string) => void;
   onMove: (index: number, step: -1 | 1) => void;
 };
-
-const requirementWords = { required: "Required", recommended: "Recommended", optional: "Optional" };
 
 export function AssignmentTable({ rows, selected, fillRates, onSelect, onMove }: Props) {
   const groups = [...new Set(rows.map((row) => row.group))];
@@ -56,7 +54,7 @@ export function AssignmentTable({ rows, selected, fillRates, onSelect, onMove }:
                     )}
                   </td>
                   <td className="px-3 py-2 leading-11">{typeLabels[row.type]}</td>
-                  <td className="px-3 py-2 leading-11">{requirementWords[row.requirement]}</td>
+                  <td className="px-3 py-2 leading-11">{requirementLabels[row.requirement]}</td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="flex flex-col items-start">
                       <Button

@@ -4,7 +4,7 @@ import { CheckboxGroup } from "@/ui/CheckboxGroup";
 import { DateInput } from "@/ui/DateInput";
 import { Select } from "@/ui/Select";
 import { TextInput } from "@/ui/TextInput";
-import { operatorWords } from "./draft-rows";
+import { operatorLabels } from "./draft-rows";
 
 type Props = { sources: DraftField[]; value: Condition | null; onChange: (value: Condition | null) => void };
 
@@ -119,7 +119,7 @@ export function RuleBuilder({ sources, value, onChange }: Props) {
                     const next = operators.find((o) => o === op);
                     if (next) update(index, { field: rule.field, op: next, value: startValue(source, next) });
                   }}
-                  options={operators.map((op) => ({ value: op, label: operatorWords[op] }))}
+                  options={operators.map((op) => ({ value: op, label: operatorLabels[op] }))}
                 />
                 <ValueInput
                   source={source}

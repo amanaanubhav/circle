@@ -2,7 +2,7 @@ import type { Condition, DraftField, Operator, Value } from "@/engine";
 
 export type EditorRow = DraftField & { fieldId: number };
 
-export const operatorWords: Record<Operator, string> = {
+export const operatorLabels: Record<Operator, string> = {
   is: "is",
   is_not: "is not",
   is_any_of: "is any of",
@@ -24,7 +24,7 @@ function valueWords(source: DraftField | undefined, value: Value | undefined): s
 export function ruleText(condition: Condition, rows: DraftField[]): string {
   const parts = condition.rules.map((rule) => {
     const source = rows.find((row) => row.key === rule.field);
-    return [source?.label ?? rule.field, operatorWords[rule.op], valueWords(source, rule.value)].join(" ").trim();
+    return [source?.label ?? rule.field, operatorLabels[rule.op], valueWords(source, rule.value)].join(" ").trim();
   });
   return `Shown when ${parts.join(condition.match === "all" ? " and " : " or ")}`;
 }
