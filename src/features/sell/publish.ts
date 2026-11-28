@@ -27,7 +27,7 @@ export async function publishListing(body: Body, slug: string): Promise<PublishR
     const data = await response.json().catch(() => ({}));
     if (response.status === 201) return { kind: "published", number: data.number };
     if (response.status === 401) return { kind: "sign-in" };
-    if (response.status === 422 && data.fields) return { kind: "invalid", fields: data.fields };
+    if (response.status === 422 && Object.keys(data.fields ?? {}).length > 0) return { kind: "invalid", fields: data.fields };
     if (response.status === 409 && data.code === "schema_changed") {
       const current = await fetch(`/api/v1/categories/${slug}/schema`);
       if (current.ok) return { kind: "changed", schema: await current.json() };

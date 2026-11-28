@@ -72,26 +72,43 @@ describe("commonPayload", () => {
 });
 
 describe("splitServerErrors", () => {
+  const shown = new Set(["battery_health"]);
+
   it("sends attribute errors and the condition to the item step", () => {
-    expect(splitServerErrors({ "attributes.battery_health": "Enter the battery health", "common.title": "Too short" })).toEqual({
+    expect(splitServerErrors({ "attributes.battery_health": "Enter the battery health", "common.buyerNote": "Too long" }, shown)).toEqual({
       step: 1,
       attributes: { battery_health: "Enter the battery health" },
-      common: { title: "Too short" },
+      common: { buyerNote: "Too long" },
+      unplaced: [],
     });
-    expect(splitServerErrors({ "common.condition": "Select the condition" }).step).toBe(1);
+    expect(splitServerErrors({ "common.condition": "Select the condition" }, shown).step).toBe(1);
   });
 
   it("sends price and pickup errors to the price step", () => {
-    expect(splitServerErrors({ "common.pinCode": "Enter a six-digit PIN code" })).toEqual({
+    expect(splitServerErrors({ "common.pinCode": "Enter a six-digit PIN code" }, shown)).toEqual({
       step: 2,
       attributes: {},
       common: { pinCode: "Enter a six-digit PIN code" },
+      unplaced: [],
     });
   });
 
-  it("keeps an error about the whole attribute document", () => {
-    expect(splitServerErrors({ attributes: "These details are too long to save" }).attributes).toEqual({
-      attributes: "These details are too long to save",
+  it("stays on the check page when the errors belong to both steps", () => {
+    const split = splitServerErrors({ "attributes.battery_health": "Enter the battery health", "common.title": "Too short" }, shown);
+    expect(split.step).toBe(3);
+    expect(split.common).toEqual({ title: "Too short" });
+  });
+
+  it("keeps apart the messages that have no field on the form", () => {
+    const split = splitServerErrors(
+      { attributes: "These details are too long to save", "attributes.warranty_expiry": "Enter the date", "common.city": "Enter a city" },
+      shown,
+    );
+    expect(split).toEqual({
+      step: 3,
+      attributes: {},
+      common: {},
+      unplaced: ["These details are too long to save", "Enter the date", "Enter a city"],
     });
   });
 });

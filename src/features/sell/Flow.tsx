@@ -138,9 +138,10 @@ export function Flow({ schema, initial, changed, onSchemaChanged }: Props) {
       case "changed":
         return onSchemaChanged(result.schema, draft);
       case "invalid": {
-        const split = splitServerErrors(result.fields);
+        const split = splitServerErrors(result.fields, form.visible);
         setServerErrors(split.attributes);
         setCommonErrors((current) => ({ ...current, ...split.common }));
+        setNotice(split.unplaced.join(". "));
         return showProblems(split.step, [
           ...Object.entries(split.attributes).map(([key, message]) => ({ id: `f-${key}`, message })),
           ...Object.entries(split.common).map(([key, message]) => ({ id: `common-${key}`, message })),
