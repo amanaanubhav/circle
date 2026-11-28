@@ -3,13 +3,21 @@ import type { ReactNode } from "react";
 import { ageText } from "@/features/listing/listing-text";
 import { ListingCard } from "@/features/listing/ListingCard";
 import type { listActiveListings } from "@/server/listings";
+import { LogoMark } from "@/ui/Logo";
 
 type Item = Awaited<ReturnType<typeof listActiveListings>>["items"][number];
 
 type Props = { items: Item[]; moreHref: string | null; empty: ReactNode };
 
 export function ListingGrid({ items, moreHref, empty }: Props) {
-  if (items.length === 0) return <p className="mt-8">{empty}</p>;
+  if (items.length === 0) {
+    return (
+      <div className="mt-8 flex max-w-xl items-center gap-5 rounded border border-rule p-6">
+        <LogoMark quiet className="size-12" />
+        <p>{empty}</p>
+      </div>
+    );
+  }
   return (
     <>
       <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
