@@ -32,9 +32,13 @@
   --text-price: 2rem;
   --text-price--line-height: 2.25rem;
   --text-price--font-weight: 600;
+  --text-display: 2.5rem;
+  --text-display--line-height: 2.875rem;
+  --text-display--font-weight: 600;
 
   --radius-*: initial;
   --radius: 0.25rem;
+  --radius-tile: 0.375rem;
 
   --container-form: 37.5rem;
   --container-content: 75rem;
@@ -67,6 +71,10 @@
 
   a {
     text-underline-offset: 0.2em;
+  }
+
+  [id] {
+    scroll-margin-top: 5rem;
   }
 
   input,
