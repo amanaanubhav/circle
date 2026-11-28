@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
+import { flushSync } from "react-dom";
 import { compile, type DraftField } from "@/engine";
 import { setCategoryFields } from "@/server/admin/actions";
 import { Button } from "@/ui/Button";
 import { AddField } from "./AddField";
 import { AssignmentPanel } from "./AssignmentPanel";
 import { AssignmentTable } from "./AssignmentTable";
-import { groupRows, moveRow, toSaveRows, type EditorRow } from "./draft-rows";
+import { groupRows, moveRow, rowErrors, toSaveRows, type EditorRow } from "./draft-rows";
 import { SellerPreview } from "./SellerPreview";
 
 type LibraryField = Omit<DraftField, "group" | "requirement" | "showWhen" | "allowedOptions" | "highlight"> & {
@@ -69,6 +70,16 @@ export function CategoryEditor({ categoryId, name, status, revision: initialRevi
 
   function save() {
     setFailure("");
+    const invalid = rows.find((row) => Object.keys(rowErrors(row)).length > 0);
+    if (invalid) {
+      // The panel holds the message, so it has to be on screen before focus can move to the field.
+      flushSync(() => {
+        setTab("fields");
+        setSelected(invalid.key);
+      });
+      document.getElementById(rowErrors(invalid).group ? "panel-group" : "panel-options")?.focus();
+      return;
+    }
     const body = toSaveRows(rows);
     startTransition(async () => {
       const result = await setCategoryFields({ categoryId, expectedRevision: revision, rows: body });

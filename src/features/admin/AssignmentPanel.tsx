@@ -4,7 +4,7 @@ import { CheckboxGroup } from "@/ui/CheckboxGroup";
 import { Field } from "@/ui/Field";
 import { RadioGroup } from "@/ui/RadioGroup";
 import { TextInput } from "@/ui/TextInput";
-import type { EditorRow } from "./draft-rows";
+import { rowErrors, type EditorRow } from "./draft-rows";
 import { RuleBuilder } from "./RuleBuilder";
 import { typeLabels } from "./type-labels";
 
@@ -25,6 +25,7 @@ const requirements = [
 export function AssignmentPanel({ row, earlier, groups, onChange, onRemove }: Props) {
   const options = (row.config.options ?? []).filter((o) => !o.retired);
   const allowed = row.allowedOptions ?? options.map((o) => o.value);
+  const errors = rowErrors(row);
 
   return (
     <section aria-labelledby="panel-title" className="space-y-6">
@@ -34,7 +35,13 @@ export function AssignmentPanel({ row, earlier, groups, onChange, onRemove }: Pr
         </h2>
         <p className="text-small text-muted">{typeLabels[row.type]}</p>
       </div>
-      <Field id="panel-group" label="Group" requirement="required" help="Fields with the same group are shown together">
+      <Field
+        id="panel-group"
+        label="Group"
+        requirement="required"
+        help="Fields with the same group are shown together"
+        error={errors.group}
+      >
         {(control) => (
           <>
             <TextInput {...control} list="panel-groups" maxLength={40} value={row.group} onChange={(group) => onChange({ group })} />
@@ -66,7 +73,7 @@ export function AssignmentPanel({ row, earlier, groups, onChange, onRemove }: Pr
         Show as a highlight on the listing
       </label>
       {options.length > 0 && (
-        <Field id="panel-options" label="Options offered in this category" requirement="required" group>
+        <Field id="panel-options" label="Options offered in this category" requirement="required" error={errors.options} group>
           {({ id }) => (
             <CheckboxGroup
               id={id}

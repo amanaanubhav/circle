@@ -48,6 +48,14 @@ export function moveRow<T extends DraftField>(rows: T[], index: number, step: -1
   return { rows: next };
 }
 
+// The server refuses both with a message that names neither, so the editor checks them before saving.
+export function rowErrors(row: DraftField): { group?: string; options?: string } {
+  const errors: { group?: string; options?: string } = {};
+  if (!row.group.trim()) errors.group = "Enter the group";
+  if (row.allowedOptions?.length === 0) errors.options = "Select at least one option";
+  return errors;
+}
+
 export function toSaveRows(rows: EditorRow[]) {
   return rows.map((row) => ({
     fieldId: row.fieldId,

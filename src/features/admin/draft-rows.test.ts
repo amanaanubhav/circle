@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DraftField } from "@/engine";
-import { canMove, groupRows, moveRow, ruleText } from "./draft-rows";
+import { canMove, groupRows, moveRow, rowErrors, ruleText } from "./draft-rows";
 
 function row(key: string, label: string, extra: Partial<DraftField> = {}): DraftField {
   return {
@@ -69,6 +69,17 @@ describe("moveRow", () => {
     });
     expect(moveRow([warranty, expiry], 0, 1)).toEqual({
       error: "Warranty expiry date depends on Under warranty, so it has to stay below it",
+    });
+  });
+});
+
+describe("rowErrors", () => {
+  it("needs a group and at least one offered option", () => {
+    expect(rowErrors(storage)).toEqual({});
+    expect(rowErrors({ ...storage, allowedOptions: ["128-gb"] })).toEqual({});
+    expect(rowErrors({ ...storage, group: "  ", allowedOptions: [] })).toEqual({
+      group: "Enter the group",
+      options: "Select at least one option",
     });
   });
 });
