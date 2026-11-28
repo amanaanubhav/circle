@@ -24,6 +24,8 @@ test("retiring a field that another field's rule depends on is refused with a me
   await page.goto("/admin/fields");
   await page.getByRole("link", { name: "Under warranty", exact: true }).click();
   await page.getByRole("button", { name: "Retire field" }).click();
+  await expect(page.getByText("Retire Under warranty? New forms will no longer ask for it.")).toBeFocused();
+  await page.getByRole("button", { name: "Retire field" }).click();
   await expect(page.getByText(/depends on Under warranty\. Edit the rule first\./)).toBeVisible();
   await expect(page).toHaveURL(/\/admin\/fields\/\d+$/);
 });

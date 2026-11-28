@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { fieldTypes } from "@/engine";
 import { retireField, retireOption, updateField } from "@/server/admin/actions";
 import type { listFields } from "@/server/admin/fields";
@@ -17,6 +17,32 @@ import { typeLabels } from "./type-labels";
 
 type LibraryField = Awaited<ReturnType<typeof listFields>>[number];
 
+type ConfirmProps = { question: string; action: string; pending: boolean; onConfirm: () => void; onCancel: () => void };
+
+function Confirm({ question, action, pending, onConfirm, onCancel }: ConfirmProps) {
+  const ref = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    ref.current?.focus();
+  }, []);
+
+  return (
+    <div>
+      <p ref={ref} tabIndex={-1} className="font-medium outline-none">
+        {question}
+      </p>
+      <div className="mt-2 flex flex-wrap gap-4">
+        <Button type="button" variant="secondary" disabled={pending} onClick={onConfirm}>
+          {action}
+        </Button>
+        <Button type="button" variant="quiet" disabled={pending} onClick={onCancel}>
+          Keep it
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export function EditFieldForm({ field }: { field: LibraryField }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -29,6 +55,8 @@ export function EditFieldForm({ field }: { field: LibraryField }) {
   const [labelError, setLabelError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [failure, setFailure] = useState("");
+  const [retiringOption, setRetiringOption] = useState<string | null>(null);
+  const [retiringField, setRetiringField] = useState(false);
   const supported: string[] = fieldTypes[field.type].config;
   const summary = [
     ...(labelError ? [{ id: "field-label", message: labelError }] : []),
@@ -98,26 +126,35 @@ export function EditFieldForm({ field }: { field: LibraryField }) {
             </p>
             <ul className="mt-3 space-y-2">
               {options.map((option) => (
-                <li key={option.value} className="flex items-center gap-3">
-                  <TextInput
-                    aria-label={`Label for option ${option.label}`}
-                    value={labels[option.value]}
-                    onChange={(next) => setLabels((current) => ({ ...current, [option.value]: next }))}
-                    maxLength={80}
-                  />
-                  {option.retired ? (
-                    <span className="w-24 shrink-0 text-small text-muted">Retired</span>
-                  ) : (
-                    <span className="w-24 shrink-0">
-                      <Button
-                        type="button"
-                        variant="quiet"
-                        disabled={pending}
-                        onClick={() => run(() => retireOption({ id: field.id, value: option.value }), () => router.refresh())}
-                      >
-                        Retire
-                      </Button>
-                    </span>
+                <li key={option.value} className="space-y-2">
+                  <div className="flex items-center gap-3">
+                    <TextInput
+                      aria-label={`Label for option ${option.label}`}
+                      value={labels[option.value]}
+                      onChange={(next) => setLabels((current) => ({ ...current, [option.value]: next }))}
+                      maxLength={80}
+                    />
+                    {option.retired ? (
+                      <span className="w-24 shrink-0 text-small text-muted">Retired</span>
+                    ) : (
+                      <span className="w-24 shrink-0">
+                        <Button type="button" variant="quiet" disabled={pending} onClick={() => setRetiringOption(option.value)}>
+                          Retire<span className="sr-only"> {option.label}</span>
+                        </Button>
+                      </span>
+                    )}
+                  </div>
+                  {retiringOption === option.value && (
+                    <Confirm
+                      question={`Retire ${option.label}? New forms will no longer offer it. ${field.label} is used by ${listings}, and those with ${option.label} keep their value.`}
+                      action="Retire option"
+                      pending={pending}
+                      onConfirm={() => {
+                        setRetiringOption(null);
+                        run(() => retireOption({ id: field.id, value: option.value }), () => router.refresh());
+                      }}
+                      onCancel={() => setRetiringOption(null)}
+                    />
                   )}
                 </li>
               ))}
@@ -147,14 +184,22 @@ export function EditFieldForm({ field }: { field: LibraryField }) {
             Used by {listings} in {categories}. They keep their value.
           </p>
           <div className="mt-4">
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={pending}
-              onClick={() => run(() => retireField({ id: field.id }), () => router.push("/admin/fields"))}
-            >
-              Retire field
-            </Button>
+            {retiringField ? (
+              <Confirm
+                question={`Retire ${field.label}? New forms will no longer ask for it.`}
+                action="Retire field"
+                pending={pending}
+                onConfirm={() => {
+                  setRetiringField(false);
+                  run(() => retireField({ id: field.id }), () => router.push("/admin/fields"));
+                }}
+                onCancel={() => setRetiringField(false)}
+              />
+            ) : (
+              <Button type="button" variant="secondary" disabled={pending} onClick={() => setRetiringField(true)}>
+                Retire field
+              </Button>
+            )}
           </div>
         </section>
       )}
