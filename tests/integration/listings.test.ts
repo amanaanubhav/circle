@@ -98,7 +98,6 @@ function input(overrides: Partial<CreateListingInput> = {}): CreateListingInput 
 
 beforeEach(async () => {
   await resetTables();
-  await pool.query("truncate users cascade");
   const { rows } = await pool.query<{ id: string }>(
     "insert into categories (slug, name, status) values ('phones', 'Phones', 'active') returning id",
   );

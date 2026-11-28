@@ -1,5 +1,5 @@
 import { desc, sql } from "drizzle-orm";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Condition, Requirement, Value } from "@/engine";
 import { AdminError, type Tx } from "@/server/admin/admin-action";
 import { setCategoryFields } from "@/server/admin/assignments";
@@ -10,6 +10,7 @@ import { fillRate, restoreVersion, versionHistory } from "@/server/admin/version
 import { users } from "@/server/auth/schema";
 import { db } from "@/server/db";
 import { categoryVersions, listings } from "@/server/db/schema";
+import { pool, resetTables } from "./db";
 
 const session = vi.hoisted(() => ({ admin: true }));
 
@@ -31,10 +32,9 @@ async function field(label: string, type: "select" | "boolean" | "number" | "tex
 
 beforeEach(async () => {
   session.admin = true;
-  await db.execute(
-    sql`truncate audit_log, listing_images, listings, category_versions, category_fields, fields, categories, users restart identity cascade`,
-  );
+  await resetTables();
 });
+afterAll(() => pool.end());
 
 describe("field library", () => {
   it("generates a key from the label and keeps it unique", async () => {
