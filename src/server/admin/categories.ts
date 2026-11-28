@@ -110,6 +110,7 @@ export async function findCategory(param: string) {
   if (!category) notFound();
   return {
     ...category,
+    draft,
     listingCount: listed.count,
     liveVersion: version?.version ?? null,
     hasUnpublishedChanges: version?.checksum !== checksum(compile(draft).schema),
