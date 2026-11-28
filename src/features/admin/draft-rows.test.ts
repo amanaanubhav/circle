@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DraftField } from "@/engine";
-import { canMove, groupRows, moveRow, rowErrors, ruleText } from "./draft-rows";
+import { canMove, groupRows, moveRow, removeRow, rowErrors, ruleText } from "./draft-rows";
 
 function row(key: string, label: string, extra: Partial<DraftField> = {}): DraftField {
   return {
@@ -69,6 +69,18 @@ describe("moveRow", () => {
     });
     expect(moveRow([warranty, expiry], 0, 1)).toEqual({
       error: "Warranty expiry date depends on Under warranty, so it has to stay below it",
+    });
+  });
+});
+
+describe("removeRow", () => {
+  it("removes a field that no rule uses", () => {
+    expect(removeRow([warranty, expiry], 1)).toEqual({ rows: [warranty] });
+  });
+
+  it("refuses to remove a field that a later rule depends on", () => {
+    expect(removeRow([warranty, expiry], 0)).toEqual({
+      error: "Warranty expiry date depends on Under warranty. Edit the rule first.",
     });
   });
 });

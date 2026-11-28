@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Requirement } from "@/engine";
 import { Button } from "@/ui/Button";
 import { CheckboxGroup } from "@/ui/CheckboxGroup";
@@ -13,7 +14,7 @@ type Props = {
   earlier: EditorRow[];
   groups: string[];
   onChange: (patch: Partial<EditorRow>) => void;
-  onRemove: () => void;
+  onRemove: () => string | undefined;
 };
 
 const requirements = [
@@ -23,6 +24,7 @@ const requirements = [
 ];
 
 export function AssignmentPanel({ row, earlier, groups, onChange, onRemove }: Props) {
+  const [refusal, setRefusal] = useState("");
   const options = (row.config.options ?? []).filter((o) => !o.retired);
   const allowed = row.allowedOptions ?? options.map((o) => o.value);
   const errors = rowErrors(row);
@@ -86,9 +88,14 @@ export function AssignmentPanel({ row, earlier, groups, onChange, onRemove }: Pr
       )}
       <RuleBuilder sources={earlier} value={row.showWhen} onChange={(showWhen) => onChange({ showWhen })} />
       <div className="border-t border-rule pt-4">
-        <Button type="button" variant="quiet" onClick={onRemove}>
+        <Button type="button" variant="quiet" onClick={() => setRefusal(onRemove() ?? "")}>
           Remove from this category
         </Button>
+        {refusal && (
+          <p role="alert" className="mt-2 font-medium text-serial">
+            {refusal}
+          </p>
+        )}
       </div>
     </section>
   );

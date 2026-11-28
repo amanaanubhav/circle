@@ -48,6 +48,12 @@ export function moveRow<T extends DraftField>(rows: T[], index: number, step: -1
   return { rows: next };
 }
 
+export function removeRow<T extends DraftField>(rows: T[], index: number): { rows: T[] } | { error: string } {
+  const dependent = rows.find((row) => row.showWhen?.rules.some((rule) => rule.field === rows[index].key));
+  if (dependent) return { error: `${dependent.label} depends on ${rows[index].label}. Edit the rule first.` };
+  return { rows: rows.filter((_, i) => i !== index) };
+}
+
 // The server refuses both with a message that names neither, so the editor checks them before saving.
 export function rowErrors(row: DraftField): { group?: string; options?: string } {
   const errors: { group?: string; options?: string } = {};

@@ -10,7 +10,7 @@ import { Button } from "@/ui/Button";
 import { AddField } from "./AddField";
 import { AssignmentPanel } from "./AssignmentPanel";
 import { AssignmentTable } from "./AssignmentTable";
-import { groupRows, moveRow, rowErrors, toSaveRows, type EditorRow } from "./draft-rows";
+import { groupRows, moveRow, removeRow, rowErrors, toSaveRows, type EditorRow } from "./draft-rows";
 import { SellerPreview } from "./SellerPreview";
 
 type LibraryField = Omit<DraftField, "group" | "requirement" | "showWhen" | "allowedOptions" | "highlight"> & {
@@ -166,7 +166,9 @@ export function CategoryEditor({ categoryId, name, status, revision: initialRevi
               groups={groups}
               onChange={change}
               onRemove={() => {
-                setRows(rows.filter((_, i) => i !== index));
+                const result = removeRow(rows, index);
+                if ("error" in result) return result.error;
+                setRows(result.rows);
                 setSelected(null);
               }}
             />
