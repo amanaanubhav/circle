@@ -5,6 +5,7 @@ import { formatInr } from "@/engine";
 import { ListingActions } from "@/features/account/ListingActions";
 import { indiaDate } from "@/lib/today";
 import { yourListings } from "@/server/listings";
+import { LogoMark } from "@/ui/Logo";
 
 export const metadata: Metadata = { title: "Your listings" };
 
@@ -27,7 +28,7 @@ export default async function YourListingsPage() {
         </div>
         <Link
           href="/sell"
-          className="inline-flex h-12 items-center rounded bg-ruling px-5 font-medium text-paper transition-colors duration-150 hover:bg-ink md:h-10"
+          className="inline-flex h-12 items-center rounded bg-ruling px-5 font-medium text-paper hover:bg-ink md:h-10"
         >
           Sell an item
         </Link>
@@ -35,7 +36,7 @@ export default async function YourListingsPage() {
       <p id="listing-status" role="status" className="sr-only" />
       {listings.length === 0 ? (
         <div className="mt-8 flex max-w-xl items-center gap-5 rounded border border-rule p-6">
-          <Image src="/icon.svg" alt="" width={48} height={48} className="shrink-0" />
+          <LogoMark quiet className="size-12" />
           <div>
             <p className="font-medium">You have not listed anything yet.</p>
             <p className="mt-1 text-muted">Pick a category, answer its questions, and your listing goes live with its own number.</p>
@@ -51,7 +52,7 @@ export default async function YourListingsPage() {
                   {listing.cover ? (
                     <Image src={listing.cover.url} alt="" fill sizes="6rem" className="object-cover" />
                   ) : (
-                    <Image src="/icon.svg" alt="" width={32} height={32} className="absolute inset-0 m-auto" />
+                    <LogoMark quiet className="absolute inset-0 m-auto size-8" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1 gap-6 md:flex md:items-center md:justify-between">
