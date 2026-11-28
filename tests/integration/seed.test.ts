@@ -1,8 +1,9 @@
+import { existsSync } from "node:fs";
 import { asc, count, eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 import { users } from "@/server/auth/schema";
 import { db } from "@/server/db";
-import { categories, categoryVersions, listings as listingRows } from "@/server/db/schema";
+import { categories, categoryVersions, listingImages, listings as listingRows } from "@/server/db/schema";
 import { listings } from "../../seed/data/listings";
 import { sellers } from "../../seed/data/sellers";
 import { story } from "../../seed/data/story";
@@ -55,6 +56,17 @@ describe("nightly reset", () => {
       .map(({ number, title }) => ({ number, title, status: "active" }))
       .sort((a, b) => a.number - b.number);
     expect(rows).toEqual(expected);
+
+    const images = await db.select({ url: listingImages.url, thumbUrl: listingImages.thumbUrl }).from(listingImages);
+    expect(images.map((image) => image.url).sort()).toEqual(
+      listings
+        .flatMap(({ number, photos = 0 }) => Array.from({ length: photos }, (_, i) => `/seed/${number}-${i + 1}.webp`))
+        .sort(),
+    );
+    for (const image of images) {
+      expect(existsSync(`public${image.url}`), image.url).toBe(true);
+      expect(existsSync(`public${image.thumbUrl}`), image.thumbUrl).toBe(true);
+    }
 
     const versions = await db
       .select({ slug: categories.slug, count: count(categoryVersions.id) })

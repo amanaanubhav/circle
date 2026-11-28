@@ -13,7 +13,7 @@ import { liveVersion, publish, publishInput } from "@/server/admin/publish";
 import { hashPassword } from "@/server/auth/password";
 import { users } from "@/server/auth/schema";
 import { db } from "@/server/db";
-import { categories as categoryRows, listings as listingRows } from "@/server/db/schema";
+import { categories as categoryRows, listingImages, listings as listingRows } from "@/server/db/schema";
 import { categories } from "./data/categories";
 import { fields, type SeedField } from "./data/fields";
 import { listings } from "./data/listings";
@@ -133,25 +133,38 @@ async function seed(tx: Tx, people: Account[]) {
         const listedAt = new Date(Date.now() - listing.listedDaysAgo * DAY_MS);
         const result = validate(version.schema, listing.attributes, todayInIndia(listedAt));
         if (!result.ok) throw new Error(`Listing ${number} is not valid: ${JSON.stringify(result.errors)}`);
-        await tx.insert(listingRows).values({
-          number,
-          categoryId: version.categoryId,
-          versionId: version.id,
-          title: listing.title,
-          description: listing.description,
-          pricePaise: listing.price * 100,
-          originalPricePaise: listing.originalPrice === undefined ? null : listing.originalPrice * 100,
-          condition: listing.condition,
-          buyerNote: listing.buyerNote,
-          locality: listing.locality,
-          city: listing.city,
-          pinCode: listing.pinCode,
-          attributes: result.values,
-          sellerId: idOf(userIds, "seller", listing.sellerEmail),
-          clientKeyHash: createHash("sha256").update(`seed-${number}`).digest("hex"),
-          createdAt: listedAt,
-          updatedAt: listedAt,
-        });
+        const [row] = await tx
+          .insert(listingRows)
+          .values({
+            number,
+            categoryId: version.categoryId,
+            versionId: version.id,
+            title: listing.title,
+            description: listing.description,
+            pricePaise: listing.price * 100,
+            originalPricePaise: listing.originalPrice === undefined ? null : listing.originalPrice * 100,
+            condition: listing.condition,
+            buyerNote: listing.buyerNote,
+            locality: listing.locality,
+            city: listing.city,
+            pinCode: listing.pinCode,
+            attributes: result.values,
+            sellerId: idOf(userIds, "seller", listing.sellerEmail),
+            clientKeyHash: createHash("sha256").update(`seed-${number}`).digest("hex"),
+            createdAt: listedAt,
+            updatedAt: listedAt,
+          })
+          .returning({ id: listingRows.id });
+        const photos = Array.from({ length: listing.photos ?? 0 }, (_, i) => ({
+          listingId: row.id,
+          uploadKey: `seed-${number}-${i + 1}`,
+          url: `/seed/${number}-${i + 1}.webp`,
+          thumbUrl: `/seed/${number}-${i + 1}-thumb.webp`,
+          width: 1200,
+          height: 1200,
+          position: i,
+        }));
+        if (photos.length > 0) await tx.insert(listingImages).values(photos);
       }
     }
   }

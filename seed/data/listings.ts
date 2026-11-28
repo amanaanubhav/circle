@@ -24,6 +24,8 @@ export type SeedListing = {
   pinCode: string;
   attributes: Record<string, Value>;
   listedDaysAgo: number;
+  // Each photo n is public/seed/<number>-<n>.webp, with a 600px <number>-<n>-thumb.webp beside it.
+  photos?: number;
 };
 
 export const listings: SeedListing[] = [
