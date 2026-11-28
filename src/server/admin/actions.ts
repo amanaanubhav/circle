@@ -2,18 +2,7 @@
 
 import { adminAction } from "./action";
 import { setCategoryFields as setCategoryFieldsService, setCategoryFieldsInput } from "./assignments";
-import {
-  archiveCategory as archiveCategoryService,
-  archiveCategoryInput,
-  createCategory as createCategoryService,
-  createCategoryInput,
-  moveCategory as moveCategoryService,
-  moveCategoryInput,
-  renameCategory as renameCategoryService,
-  renameCategoryInput,
-  setGroupLabel as setGroupLabelService,
-  setGroupLabelInput,
-} from "./categories";
+import { createCategory as createCategoryService, createCategoryInput } from "./categories";
 import {
   createField as createFieldService,
   createFieldInput,
@@ -70,43 +59,6 @@ export const createCategory = adminAction(createCategoryInput, async (tx, input)
   return {
     data: category,
     audit: { action: "create", entity: "category", entityId: category.id, summary: `Created ${category.slug}${copied}` },
-  };
-});
-
-export const renameCategory = adminAction(renameCategoryInput, async (tx, input) => {
-  const category = await renameCategoryService(tx, input);
-  return {
-    data: null,
-    audit: { action: "rename", entity: "category", entityId: category.id, summary: `Renamed ${category.name} to ${input.name}` },
-  };
-});
-
-export const setGroupLabel = adminAction(setGroupLabelInput, async (tx, input) => {
-  const category = await setGroupLabelService(tx, input);
-  return {
-    data: null,
-    audit: {
-      action: "update",
-      entity: "category",
-      entityId: category.id,
-      summary: `Set the group of ${category.name} to ${input.groupLabel ?? "none"}`,
-    },
-  };
-});
-
-export const moveCategory = adminAction(moveCategoryInput, async (tx, input) => {
-  const category = await moveCategoryService(tx, input);
-  return {
-    data: null,
-    audit: { action: "move", entity: "category", entityId: category.id, summary: `Moved ${category.name} ${input.direction}` },
-  };
-});
-
-export const archiveCategory = adminAction(archiveCategoryInput, async (tx, input) => {
-  const category = await archiveCategoryService(tx, input);
-  return {
-    data: null,
-    audit: { action: "archive", entity: "category", entityId: category.id, summary: `Archived ${category.name}` },
   };
 });
 
