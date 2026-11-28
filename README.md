@@ -43,6 +43,8 @@ build at http://127.0.0.1:3000, connected as `app_runtime`.
 | `ADMIN_PASSWORD` | Password of that admin account, at least 10 characters |
 | `SEED_SELLER_PASSWORD` | Password of every demo seller account, at least 10 characters |
 | `CRON_SECRET` | Bearer token for `GET /api/cron/reset`, which puts back the seed every night |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Show "Continue with Google"; register `https://<host>/auth/google/callback` as the redirect URI |
+| `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` | Optional. Show "Continue with Facebook"; register `https://<host>/auth/facebook/callback` as the redirect URI |
 
 ## Tests
 
