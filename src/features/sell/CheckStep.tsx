@@ -40,7 +40,7 @@ function Group({ title, rows, onChange }: { title: string; rows: Row[]; onChange
         {rows.map((row) => (
           <div
             key={row.id}
-            // a row has the id of its control on the earlier steps, so the error summary's links land here too
+            // A row has the id of its control on the earlier steps, so the error summary's links land here too.
             id={row.id}
             className={`grid gap-1 py-2 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-4 ${row.error ? "border-l-2 border-serial pl-3" : ""}`}
           >

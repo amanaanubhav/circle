@@ -1,7 +1,7 @@
 import type { SeedAssignment } from "./categories";
 
 export type StoryStep =
-  // Sets the category draft to its assignments in categories.ts, without omit and with change applied.
+  // Drafts the category from its assignments in categories.ts, minus omit and with change applied.
   | {
       action: "draft";
       category: string;

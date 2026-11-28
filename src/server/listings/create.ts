@@ -159,7 +159,7 @@ export async function createListing(input: CreateListingInput, sellerId: number)
       }
     });
   } catch (error) {
-    // The CHECKs stay the authority; the attributes size is measured on jsonb::text, not JSON.stringify.
+    // A CHECK can still reject input zod passed, such as attributes over 16 KB as jsonb text.
     if (!(error instanceof DrizzleQueryError && error.cause instanceof DatabaseError && error.cause.code === "23514")) {
       throw error;
     }

@@ -23,7 +23,7 @@ export function Textarea({ value, onChange, limit, rows = 5, ...props }: Props) 
         onChange={(event) => onChange(event.target.value)}
         className="block w-full rounded border border-control bg-paper px-3 py-2.5 text-body text-ink transition-colors duration-150 disabled:cursor-not-allowed disabled:border-rule disabled:bg-ledger disabled:text-muted aria-[invalid=true]:border-serial"
       />
-      {/* stays mounted so screen readers announce the count when it appears */}
+      {/* Stays mounted so screen readers announce the count when it appears. */}
       <p aria-live="polite" className={`mt-1.5 text-small empty:mt-0 ${left < 0 ? "text-serial" : "text-muted"}`}>
         {nearLimit && countText(left)}
       </p>

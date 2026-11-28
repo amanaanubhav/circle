@@ -68,7 +68,7 @@ async function seed(tx: Tx, people: Account[]) {
   const fieldIds = new Map<string, number>();
   for (const field of fields) {
     const { options = [], ...config } = field.config;
-    // createField names the key after the label, so create it under the key and then relabel
+    // createField names the key after the label, so create it under the key and then relabel.
     const created = await createField(
       tx,
       createFieldInput.parse({ label: field.key, type: field.type, config, options: options.map((o) => o.label) }),
@@ -80,7 +80,7 @@ async function seed(tx: Tx, people: Account[]) {
   const categoryIds = new Map<string, number>();
   for (const category of categories) {
     const created = await createCategory(tx, createCategoryInput.parse({ name: category.name, groupLabel: category.group }));
-    // the admin services have no title pattern setting
+    // The admin services have no title pattern setting.
     if (category.titlePattern) {
       await tx.update(categoryRows).set({ titlePattern: category.titlePattern }).where(eq(categoryRows.id, created.id));
     }
@@ -114,7 +114,7 @@ async function seed(tx: Tx, people: Account[]) {
         }),
       );
     } else if (step.action === "publish") {
-      // reviewPublish reads outside this transaction, so compute the checksum it would give here
+      // reviewPublish reads outside this transaction, so compute the checksum it would give here.
       const { schema } = compile(await loadDraft(tx, categoryId(step.category)));
       await publish(
         tx,
@@ -158,7 +158,7 @@ async function seed(tx: Tx, people: Account[]) {
 }
 
 export async function resetDemo() {
-  // scrypt is slow on purpose, so hash before the reset takes its table locks
+  // scrypt is slow on purpose, so hash before the reset takes its table locks.
   const people = await accounts();
   await db.transaction(async (tx) => {
     await tx.execute(sql`select reset_demo()`);

@@ -15,7 +15,7 @@ export function checkSignIn(form: { email: string; password: string }): AccountE
   return errors;
 }
 
-// Mirrors the server's sign-up rules so each message lands on its own field; the server still decides.
+// Same rules as signUpSchema in src/server/auth/actions.ts, so each message lands on its own field.
 export function checkSignUp(form: { email: string; displayName: string; password: string }): AccountErrors {
   const errors: AccountErrors = {};
   const email = checkEmail(form.email);

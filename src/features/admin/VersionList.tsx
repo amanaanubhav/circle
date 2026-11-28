@@ -8,7 +8,7 @@ type Props = { versions: Awaited<ReturnType<typeof versionHistory>> };
 const dates = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 function changeCounts(report: unknown): string {
-  // the column holds the CountedChange list written at publish time
+  // The column holds the CountedChange list written at publish time.
   const changes = Array.isArray(report) ? (report as CountedChange[]) : [];
   const safe = changes.filter((change) => change.class === "safe").length;
   const newOnly = changes.length - safe;

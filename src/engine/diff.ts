@@ -3,7 +3,7 @@ import type { Change, ChangeClass, CompiledField, CompiledSchema, Limits } from 
 import { checkValue } from "./validate";
 import { isAnswered } from "./values";
 
-// sign 1: raising the bound tightens it; sign -1: lowering it does
+// A sign of 1 means raising the bound tightens it, and -1 means lowering it does.
 const bounds = [
   ["min", 1, "minimum"],
   ["minLength", 1, "minimum length"],

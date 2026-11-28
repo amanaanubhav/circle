@@ -32,7 +32,7 @@ export const settingLabels: Record<SettingKey, string> = {
 const order = Object.keys(settingLabels) as SettingKey[];
 const wholeKeys = new Set<SettingKey>(["minLength", "maxLength", "minItems", "maxItems"]);
 const numberKeys = new Set<SettingKey>(["min", "max", ...wholeKeys]);
-// unit and integer change how stored values read, so they are set once when the field is created
+// unit and integer change how stored values read, so they are set once when the field is created.
 const lockedKeys = new Set<SettingKey>(["unit", "integer"]);
 
 export function settingsOf(type: FieldType, editing: boolean): SettingKey[] {

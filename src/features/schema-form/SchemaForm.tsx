@@ -42,7 +42,7 @@ function Control({ field, raw, control, onChange }: {
 }) {
   const text = typeof raw === "string" ? raw : "";
   const list = Array.isArray(raw) ? raw : [];
-  // a retired option stays offered only to a listing that already has it
+  // A retired option stays offered only to a listing that already has it.
   const options = (field.options ?? []).filter((o) => !o.retired || o.value === text || list.includes(o.value));
 
   switch (field.type) {
@@ -107,7 +107,7 @@ export function SchemaForm({ schema, raw, errors, onChange, onBlur }: Props) {
               .map((field) => (
                 <div
                   key={field.key}
-                  // focusout bubbles, so moving between radios or dimension boxes is not leaving the field
+                  // focusout bubbles, so moving between radios or dimension boxes is not leaving the field.
                   onBlur={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget)) onBlur(field.key);
                   }}

@@ -14,7 +14,7 @@ export type Draft = {
   savedAt: number;
 };
 
-// zod probes for eval with new Function, which the CSP reports as a violation even though zod catches it
+// zod probes for eval with new Function, which the CSP reports as a violation even though zod catches it.
 z.config({ jitless: true });
 
 export const MAX_DRAFT_AGE_MS = 14 * 24 * 60 * 60 * 1000;
@@ -66,7 +66,7 @@ export function parseDraft(stored: string, now: number): Draft | null {
   }
 }
 
-// Answers to fields that no longer exist are dropped; a key never changes its kind.
+// A key never changes its kind, so a kept answer still fits its field.
 export function carryOver(attributes: Record<string, RawInput>, fields: CompiledField[]): Record<string, RawInput> {
   const keys = new Set(fields.map((field) => field.key));
   return Object.fromEntries(Object.entries(attributes).filter(([key]) => keys.has(key)));

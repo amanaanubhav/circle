@@ -24,7 +24,7 @@ export async function lockCategory(tx: Tx, categoryId: number) {
 }
 
 export async function createCategory(tx: Tx, input: z.output<typeof createCategoryInput>) {
-  // serialises creates so the cap and the slug suffix cannot race
+  // Serialises creates so the cap and the slug suffix cannot race.
   await tx.execute(sql`lock table categories in share row exclusive mode`);
   const existing = await tx.select({ slug: categories.slug, position: categories.position }).from(categories);
   if (existing.length >= MAX_CATEGORIES) throw new AdminError(`There can be at most ${MAX_CATEGORIES} categories`);

@@ -1,7 +1,7 @@
 import type { Value } from "../../src/engine/types";
 import { todayInIndia } from "../../src/lib/today";
 
-// warranty_expiry only accepts future dates, so they move with the day the seed runs
+// warranty_expiry only accepts future dates, so they move with the day the seed runs.
 function daysFromNow(days: number): string {
   return todayInIndia(new Date(Date.now() + days * 86_400_000));
 }

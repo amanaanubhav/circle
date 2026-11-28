@@ -25,7 +25,7 @@ export function ListingActions({ number, title, active }: Props) {
       setMessage(result.ok ? "" : result.message);
       setConfirming(false);
       if (!result.ok) return;
-      // The refresh takes this button away (and the whole row on remove), so focus and the news move to the page.
+      // The action's refresh unmounts this button, so focus and the announcement move to the page.
       document.getElementById("your-listings")?.focus();
       const status = document.getElementById("listing-status");
       if (status) status.textContent = done;
