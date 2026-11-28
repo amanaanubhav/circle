@@ -9,7 +9,7 @@ import { todayInIndia } from "@/lib/today";
 import { hashToken } from "@/server/auth/session";
 import { latestVersion } from "@/server/catalog";
 import { db } from "@/server/db";
-import { listings } from "@/server/db/schema";
+import { categories, listings } from "@/server/db/schema";
 
 const MAX_LISTINGS = 2000;
 // Keeps one account from filling the total cap for everyone.
@@ -94,19 +94,25 @@ async function findByKey(executor: Pick<typeof db, "select">, clientKeyHash: str
     : fail(400, "invalid_request", "This request key has already been used.");
 }
 
-export async function createListing(input: CreateListingInput, sellerId: number): Promise<CreateListingResult> {
-  const clientKeyHash = hashToken(input.clientKey);
-  const repeat = await findByKey(db, clientKeyHash, sellerId);
-  if (repeat) return repeat;
-
-  const version = await latestVersion(input.categoryId);
+async function freshVersion(executor: Pick<typeof db, "select">, input: CreateListingInput) {
+  const version = await latestVersion(input.categoryId, executor);
   if (!version) return fail(404, "not_found", "We could not find that category.");
   if (version.id !== input.versionId) {
     return fail(409, "schema_changed", "This form has changed since you started.", {
       currentVersionId: version.id,
     });
   }
+  return { ok: true, version } as const;
+}
 
+export async function createListing(input: CreateListingInput, sellerId: number): Promise<CreateListingResult> {
+  const clientKeyHash = hashToken(input.clientKey);
+  const repeat = await findByKey(db, clientKeyHash, sellerId);
+  if (repeat) return repeat;
+
+  const fresh = await freshVersion(db, input);
+  if (!fresh.ok) return fresh;
+  const { version } = fresh;
   const result = validate(version.schema, input.attributes, todayInIndia());
   if (!result.ok) {
     const fields = Object.fromEntries(Object.entries(result.errors).map(([k, v]) => [`attributes.${k}`, v]));
@@ -116,6 +122,10 @@ export async function createListing(input: CreateListingInput, sellerId: number)
   try {
     return await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext('create_listing'))`);
+      // Publish and restore lock this row for update, so no newer version can land before this commits.
+      await tx.select({ id: categories.id }).from(categories).where(eq(categories.id, input.categoryId)).for("share");
+      const current = await freshVersion(tx, input);
+      if (!current.ok) return current;
       const [{ total }] = await tx.select({ total: sql<number>`count(*)::int` }).from(listings);
       if (total >= MAX_LISTINGS) {
         return fail(503, "listing_limit_reached", "This demo has reached its listing limit. Try again tomorrow.");

@@ -135,6 +135,27 @@ describe("creating a listing", () => {
     expect(result).toMatchObject({ status: 409, error: { code: "schema_changed", currentVersionId: current } });
   });
 
+  it("answers schema_changed when a publish commits while the listing waits for its category", async () => {
+    const publisher = await pool.connect();
+    try {
+      await publisher.query("begin");
+      await publisher.query("select id from categories where id = $1 for update", [categoryId]);
+      const { rows } = await publisher.query<{ id: string }>(
+        `insert into category_versions (category_id, version, checksum, schema)
+         values ($1, 2, repeat('a', 64), '{"fields": []}') returning id`,
+        [categoryId],
+      );
+      const created = createListing(input(), sellerId);
+      // The create has passed its first version check once it is blocked on the category row.
+      const waiting = "select count(*)::int as n from pg_stat_activity where wait_event_type = 'Lock' and datname = current_database()";
+      await expect.poll(async () => (await pool.query(waiting)).rows[0].n).toBe(1);
+      await publisher.query("commit");
+      expect(await created).toMatchObject({ status: 409, error: { code: "schema_changed", currentVersionId: Number(rows[0].id) } });
+    } finally {
+      publisher.release(true);
+    }
+  });
+
   it("returns the same listing when the same client key is sent again", async () => {
     const body = input();
     const [first, second] = await Promise.all([createListing(body, sellerId), createListing(body, sellerId)]);

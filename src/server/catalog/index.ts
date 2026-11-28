@@ -13,8 +13,8 @@ export async function activeCategories() {
     .orderBy(asc(categories.position), asc(categories.id));
 }
 
-export async function latestVersion(categoryId: number) {
-  const [row] = await db
+export async function latestVersion(categoryId: number, executor: Pick<typeof db, "select"> = db) {
+  const [row] = await executor
     .select({ id: categoryVersions.id, version: categoryVersions.version, schema: categoryVersions.schema })
     .from(categoryVersions)
     .innerJoin(categories, eq(categories.id, categoryVersions.categoryId))
