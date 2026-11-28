@@ -6,21 +6,22 @@ type Photo = { number: number; title: string; pricePaise: number; url: string };
 
 type Props = { photos: Photo[]; listings: number; categories: number };
 
+// Phones get one row of squares; from md up the first photo leads.
 const cells = [
-  ["col-span-3 row-span-2"],
-  ["row-span-2", "row-span-2"],
-  ["col-span-2 row-span-2", "", ""],
+  ["md:col-span-3 md:row-span-2"],
+  ["md:row-span-2", "md:row-span-2"],
+  ["md:col-span-2 md:row-span-2", "", ""],
 ];
 
 function Mosaic({ photos }: { photos: Photo[] }) {
   const layout = cells[photos.length - 1];
   return (
-    <ul className={`grid aspect-[4/3] gap-2 ${photos.length === 2 ? "grid-cols-2" : "grid-cols-3"} grid-rows-2`}>
+    <ul className={`grid grid-cols-3 gap-2 md:aspect-[4/3] md:grid-rows-2 ${photos.length === 2 ? "md:grid-cols-2" : ""}`}>
       {photos.map((photo, index) => (
-        <li key={photo.number} className={layout[index]}>
+        <li key={photo.number} className={`aspect-square md:aspect-auto ${layout[index]}`}>
           <Link
             href={`/l/${photo.number}`}
-            className="group relative block size-full overflow-hidden rounded-tile bg-paper"
+            className="group relative block size-full overflow-hidden rounded-tile border border-rule bg-paper"
           >
             <Image
               src={photo.url}
@@ -72,11 +73,7 @@ export function IntroBand({ photos, listings, categories }: Props) {
           {categories === 1 ? "category" : "categories"}
         </p>
       </div>
-      {photos.length > 0 && (
-        <div className="max-md:hidden">
-          <Mosaic photos={photos} />
-        </div>
-      )}
+      {photos.length > 0 && <Mosaic photos={photos} />}
     </section>
   );
 }
