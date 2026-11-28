@@ -14,7 +14,7 @@ vi.mock("next/headers", () => ({
     set: (name: string, value: string, options: { maxAge?: number }) =>
       options.maxAge === 0 ? request.cookies.delete(name) : request.cookies.set(name, value),
   }),
-  headers: async () => new Headers({ "x-forwarded-for": `${request.ip}, 10.0.0.1` }),
+  headers: async () => new Headers({ "x-forwarded-for": `10.0.0.1, ${request.ip}` }),
 }));
 
 vi.mock("next/navigation", () => ({

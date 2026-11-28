@@ -39,7 +39,8 @@ export async function clearAttempts(key: string): Promise<void> {
   await db.delete(authThrottle).where(eq(authThrottle.key, key));
 }
 
+// A proxy appends the address it saw, so only the last entry is not the client's to choose.
 export async function clientIp(): Promise<string> {
-  const parsed = ip.safeParse((await headers()).get("x-forwarded-for")?.split(",")[0].trim());
+  const parsed = ip.safeParse((await headers()).get("x-forwarded-for")?.split(",").at(-1)?.trim());
   return parsed.success ? parsed.data : "unknown";
 }
