@@ -45,6 +45,12 @@ async function accounts(): Promise<Account[]> {
   return result;
 }
 
+function idOf(ids: Map<string, number>, kind: string, key: string): number {
+  const id = ids.get(key);
+  if (id === undefined) throw new Error(`The seed data has no ${kind} ${key}`);
+  return id;
+}
+
 async function relabel(tx: Tx, id: number, field: SeedField, label: string) {
   const config = Object.fromEntries(
     Object.entries(field.config).filter(([key]) => !["options", "unit", "integer"].includes(key)),
@@ -55,11 +61,7 @@ async function relabel(tx: Tx, id: number, field: SeedField, label: string) {
 async function seed(tx: Tx, people: Account[]) {
   const userIds = new Map<string, number>();
   for (const person of people) {
-    const [row] = await tx
-      .insert(users)
-      .values(person)
-      .onConflictDoUpdate({ target: users.email, set: person })
-      .returning({ id: users.id });
+    const [row] = await tx.insert(users).values(person).returning({ id: users.id });
     userIds.set(person.email, row.id);
   }
 
@@ -84,7 +86,7 @@ async function seed(tx: Tx, people: Account[]) {
     }
     categoryIds.set(category.slug, created.id);
   }
-  const categoryId = (slug: string) => categoryIds.get(slug) ?? 0;
+  const categoryId = (slug: string) => idOf(categoryIds, "category", slug);
 
   for (const step of story) {
     if (step.action === "draft") {
@@ -102,7 +104,7 @@ async function seed(tx: Tx, people: Account[]) {
           categoryId: categoryId(step.category),
           expectedRevision: revision,
           rows: rows.map((row) => ({
-            fieldId: fieldIds.get(row.field),
+            fieldId: idOf(fieldIds, "field", row.field),
             group: row.group,
             requirement: row.requirement,
             showWhen: row.showWhen ?? null,
@@ -121,7 +123,7 @@ async function seed(tx: Tx, people: Account[]) {
     } else if (step.action === "relabel") {
       const field = fields.find((f) => f.key === step.field);
       if (!field) throw new Error(`The story relabels ${step.field}, which is not in the field data`);
-      await relabel(tx, fieldIds.get(field.key) ?? 0, field, step.label);
+      await relabel(tx, idOf(fieldIds, "field", field.key), field, step.label);
     } else {
       for (const number of step.listings) {
         const listing = listings.find((l) => l.number === number);
@@ -145,7 +147,7 @@ async function seed(tx: Tx, people: Account[]) {
           city: listing.city,
           pinCode: listing.pinCode,
           attributes: result.values,
-          sellerId: userIds.get(listing.sellerEmail) ?? 0,
+          sellerId: idOf(userIds, "seller", listing.sellerEmail),
           clientKeyHash: createHash("sha256").update(`seed-${number}`).digest("hex"),
           createdAt: listedAt,
           updatedAt: listedAt,
