@@ -81,7 +81,7 @@ export function SiteFooter({ categories, role, signOut }: Props) {
         </nav>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-6">
           <Logo />
-          <p className="text-small text-muted">Bengaluru. Demo data resets every night at 02:30 IST.</p>
+          <p className="text-small text-muted">Pre-owned things from people in Bengaluru.</p>
         </div>
       </div>
     </footer>

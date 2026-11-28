@@ -38,9 +38,9 @@ export default function PrivacyPage() {
         <section id="deleting-your-data" className="space-y-3">
           <h2 className="text-lead">Deleting your data</h2>
           <p>
-            Every night at 02:30 IST Circle deletes every account, listing, session and sign-in record and puts back its
-            sample data. Anything you add is gone within a day without you asking. To remove a listing sooner, use Remove
-            listing on <a href="/account/listings" className={link}>Your listings</a>.
+            Circle keeps what you add for at most a day. Every night it deletes accounts, listings, sessions and sign-in
+            records on its own, so you do not need to ask. To remove a listing sooner, use Remove listing on{" "}
+            <a href="/account/listings" className={link}>Your listings</a>.
           </p>
           <p>
             You can also remove Circle from the apps connected to your Google or Facebook account at any time in that
