@@ -38,7 +38,7 @@ function CategoryCard({ tile }: { tile: Tile }) {
           <LogoMark quiet className="absolute inset-0 m-auto size-10" />
         )}
       </div>
-      <div className="border-t border-rule p-3">
+      <div className="p-3">
         <Link
           href={`/sell/${tile.slug}`}
           className="font-medium break-words text-ink outline-none group-hover:underline after:absolute after:inset-0"

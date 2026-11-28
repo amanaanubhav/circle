@@ -17,7 +17,7 @@ export function BuyBox({ listing, highlights }: Props) {
   return (
     <div className="rounded border border-rule p-5 md:p-6">
       <div className="flex items-start justify-between gap-4">
-        <p className="rounded bg-ledger px-2 py-0.5 text-small font-medium">{condition.label}</p>
+        <p className="rounded border border-rule px-1.5 py-0.5 text-small font-medium">{condition.label}</p>
         <p className="font-semibold text-serial tabular-nums">No. {listing.number}</p>
       </div>
       <p className="mt-2 text-small text-muted">{condition.meaning}</p>
