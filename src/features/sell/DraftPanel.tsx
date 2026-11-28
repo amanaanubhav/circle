@@ -10,7 +10,7 @@ type Props = {
 
 export function DraftPanel({ card, answered, total, missingRecommended }: Props) {
   return (
-    <aside aria-labelledby="draft-panel-title" className="sticky top-8 rounded bg-ledger p-6">
+    <aside aria-labelledby="draft-panel-title" className="sticky top-24 rounded bg-ledger p-6">
       <h2 id="draft-panel-title" className="text-lead">
         Your listing so far
       </h2>
